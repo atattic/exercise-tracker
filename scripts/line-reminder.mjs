@@ -20,7 +20,6 @@ const NEED = 3, PAY = 200, MAX_PAY = 600;
 const env = process.env;
 const pad = n => String(n).padStart(2, '0');
 const fmt = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-const fmtS = d => `${d.getUTCMonth() + 1}/${d.getUTCDate()}`;
 
 // 台灣時間的「今天」（以 UTC 物件表示日期，避免伺服器時區影響）
 function taipeiToday() {
@@ -60,7 +59,6 @@ function buildMessage(data, today) {
   const mon = new Date(today); mon.setUTCDate(today.getUTCDate() - (dow === 0 ? 6 : dow - 1));
   const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(mon); d.setUTCDate(mon.getUTCDate() + i); return d; });
   const wk = fmt(mon);
-  const rem = days.filter(d => d >= today).length;     // 含今天
   const members = data.members || [], checkins = data.checkins || {}, leaves = data.leaves || {};
 
   const behind = [], done = [], onLeave = [];
@@ -69,29 +67,26 @@ function buildMessage(data, today) {
     if (leaves[m.id]?.[wk]) { onLeave.push(m.name); continue; }
     const ck = days.filter(d => checkins[m.id]?.[fmt(d)] === 'checked').length;
     if (ck >= NEED) done.push(m.name);
-    else behind.push({ name: m.name, ck, need: NEED - ck, possible: ck + rem >= NEED });
+    else behind.push({ name: m.name, ck, need: NEED - ck });
   }
   behind.sort((a, b) => a.need - b.need || a.name.localeCompare(b.name, 'zh-Hant'));
 
-  const range = `${fmtS(days[0])}–${fmtS(days[6])}`;
   const lines = [];
   if (!behind.length) {
     if (env.SKIP_WHEN_ALL_DONE === '1') return null;
-    lines.push(`🎉 本週（${range}）全員達標！`, '金庫這週沒有進帳，大家太強了 💪');
+    lines.push('🎉 本週全員達標！', '💙金庫這週沒有進帳，大家太強了 💪');
   } else {
-    lines.push(rem === 1 ? `⏰ 今天是本週最後一天（${range}）` : `⏰ 本週還剩 ${rem} 天（${range}）`);
-    lines.push(`還沒達標（每週要 ${NEED} 次）：`);
+    lines.push('⏰ 本週還沒達標');
     for (const b of behind) {
-      const fine = Math.min(b.need * PAY, MAX_PAY);
-      lines.push(`・${b.name} 差 ${b.need} 次（目前 ${b.ck} 次）${b.possible ? '' : '⚠️ 補不滿了'}・未補罰 $${fine}`);
+      // 本週一次都還沒打卡的人，加註最高罰款
+      const fine = b.ck === 0 ? `・未補罰 $${Math.min(b.need * PAY, MAX_PAY)}` : '';
+      lines.push(`・${b.name} 差 ${b.need} 次（目前 ${b.ck} 次）${fine}`);
     }
-    const canFix = behind.filter(b => b.possible).length;
-    if (rem === 1) lines.push(canFix ? '差 1 次的人今天補完還來得及！💪' : '今天能多打一次，就少罰 $200 💪');
-    else lines.push('把握時間補打卡 💪');
+    lines.push('💙記得要去運動，還要來打卡 💪');
   }
   const foot = [`✅ 已達標 ${done.length} 人`];
   if (onLeave.length) foot.push(`🩹 請假 ${onLeave.length} 人`);
-  lines.push('', foot.join('・'));
+  lines.push(foot.join('・'));
   if (env.SITE_URL) lines.push(`👉 ${env.SITE_URL}`);
   return lines.join('\n');
 }
