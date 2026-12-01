@@ -116,7 +116,7 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .wkhint{font-size:10px;color:var(--ora);margin-top:2px}
 
 /* CARDS */
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:1.5rem}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:1.5rem}
 .card{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:13px 15px}
 .clbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
 .cval{font-size:20px;font-weight:700;font-family:'DM Mono',monospace}
@@ -144,7 +144,7 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .bnamt.r{color:var(--red)}.bnamt.g{color:var(--grn)}.bnamt.b{color:var(--blu)}.bnamt.s{color:var(--sick)}.bnamt.p{color:var(--pers)}
 
 /* DAYS */
-.dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px}
 .dc{border-radius:8px;border:1px solid var(--b);background:var(--bg3);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 3px;cursor:pointer;transition:all .15s;aspect-ratio:.8}
 .dc:hover:not(.dcf):not(.dcro){border-color:var(--b2)}
 .dc.dcok{background:var(--grn-d);border-color:rgba(61,255,173,.35)}
@@ -213,6 +213,91 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .md{flex:1;height:5px;border-radius:2px;background:var(--bg4)}
 .md.ok{background:var(--grn)}.md.lv-s{background:var(--sick)}.md.lv-p{background:var(--pers)}.md.td{background:var(--b3)}
 
+:root{--gold:#ffc94a;--gold-d:rgba(255,201,74,.1)}
+/* LEADERBOARD v2：本月／總榜 */
+.lbseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:var(--bg2);border:1px solid var(--b);border-radius:10px;padding:3px;margin-bottom:12px;max-width:420px}
+.lbsegbtn{padding:8px 0;border:0;border-radius:7px;background:transparent;color:var(--t2);font-size:13px;font-family:inherit;cursor:pointer}
+.lbsegbtn.on{background:var(--acc);color:#0c0c0c;font-weight:700}
+.lbempty{color:var(--t3);font-size:13px;padding:1rem 0}
+.lbpodium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:4px 0 8px}
+.lbpod{background:var(--bg2);border:1px solid var(--b);border-radius:12px 12px 6px 6px;text-align:center;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.lbpod.p1{align-self:stretch;justify-content:flex-end;padding-top:22px;border-color:rgba(255,215,0,.4);background:linear-gradient(180deg,rgba(255,215,0,.09),var(--bg2))}
+.lbpod.p2{padding-top:14px}
+.lbpod.me{box-shadow:inset 0 0 0 1px var(--acc)}
+.lbpm{font-size:22px;line-height:1.1}
+.lbpn{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbpc{font-family:'DM Mono',monospace;font-size:22px;color:var(--grn);line-height:1.1}
+.lbpc small{font-size:13px;color:var(--t3)}
+.lbps{font-size:10px;color:var(--t3)}
+.lbpt{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
+.lbbox{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:4px 12px}
+.lbtw{display:grid;grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b);font-size:12px}
+.lbtw:last-child{border-bottom:0}
+.lbtwn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
+.lbtwf{font-family:'DM Mono',monospace;font-size:10px;white-space:nowrap}
+.lbrow{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)}
+.lbrow:last-child{border-bottom:0}
+.lbrow.me .lbname{color:var(--acc)}
+.lbn{font-family:'DM Mono',monospace;font-size:14px;color:var(--t2);text-align:center}
+.lbnm{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:500}
+.lbname{white-space:nowrap}
+.lbwks{display:flex;gap:3px;margin-top:5px;flex-wrap:wrap}
+.lbwk{min-width:26px;height:20px;padding:0 3px;border-radius:4px;display:inline-grid;place-items:center;font-family:'DM Mono',monospace;font-size:11px;background:var(--bg4);color:var(--t)}
+.lbwk.wide{padding:0 6px}
+.lbwk.ok{background:rgba(61,255,173,.24);box-shadow:inset 0 0 0 1px rgba(61,255,173,.5)}
+.lbwk.miss{background:rgba(255,82,82,.17);box-shadow:inset 0 0 0 1px rgba(255,82,82,.45)}
+.lbwk.sick{background:var(--sick-d);box-shadow:inset 0 0 0 1px var(--sick-b);color:var(--sick)}
+.lbwk.pers{background:var(--pers-d);box-shadow:inset 0 0 0 1px var(--pers-b);color:var(--pers)}
+.lbwk.live{background:transparent;box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
+.lbwk.nj{background:transparent;box-shadow:inset 0 0 0 1px var(--b);color:var(--t3)}
+.lbr{text-align:right;font-family:'DM Mono',monospace;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
+.lbr b{font-size:15px;font-weight:500}
+.lbr span{font-size:10px;color:var(--t3)}
+.lbr .g,.lbtwf.g{color:var(--grn)}.lbr .r,.lbtwf.r{color:var(--red)}
+.lbbdg{font-size:10px;padding:1px 6px;border-radius:9px;white-space:nowrap;font-weight:500}
+.lbbdg.f{color:var(--ora);background:rgba(255,170,61,.12)}
+.lbbdg.t{color:var(--gold);background:var(--gold-d)}
+/* 罰金庫 */
+.vcard{border-radius:16px;padding:16px 18px;background:linear-gradient(135deg,#33270f,#17120a 70%);border:1px solid rgba(255,201,74,.38);display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}
+.vl{font-size:12px;color:#d8c08a}
+.vtot{font-family:'DM Mono',monospace;font-size:clamp(28px,8vw,40px);font-weight:500;color:var(--gold);line-height:1.15;white-space:nowrap}
+.vd{font-size:12px;color:#b8a36f;margin-top:2px}
+.vicon{font-size:clamp(40px,11vw,56px);line-height:1}
+.vcol{background:var(--bg2);border:1px solid var(--b);border-radius:12px;padding:12px 14px;margin-top:10px}
+.vcolt{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--t2);flex-wrap:wrap}
+.vcolt b{color:var(--t);font-family:'DM Mono',monospace;font-weight:500}
+.vcolt b.g{color:var(--grn);font-family:inherit}
+.vmeter{height:10px;border-radius:5px;background:rgba(255,82,82,.25);overflow:hidden;margin:9px 0 7px}
+.vmeter i{display:block;height:100%;background:var(--gold);border-radius:5px}
+.vleg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--t2)}
+.vleg span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:var(--gold)}
+.vleg span.r::before{background:rgba(255,82,82,.7)}
+.vfig{position:relative;height:200px;background:var(--bg2);border:1px solid var(--b);border-radius:12px}
+.vfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.vfig text{font-size:11px;font-family:'DM Mono',monospace;paint-order:stroke;stroke:var(--bg2);stroke-width:3px}
+.vkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.vkpi{background:var(--bg2);border:1px solid var(--b);border-radius:10px;padding:10px 12px}
+.vkl{font-size:10px;color:var(--t3)}
+.vkv{font-family:'DM Mono',monospace;font-size:clamp(14px,4vw,18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vkv.g{color:var(--grn)}
+.vbox{background:var(--bg2);border:1px solid var(--b);border-radius:12px;padding:8px 14px}
+.vmb{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:12px;padding:5px 0}
+.vmb.first{border-bottom:1px solid var(--b);padding-bottom:8px;margin-bottom:3px}
+.vlb{color:var(--t2);white-space:nowrap}
+.vbar{height:12px;border-radius:3px;background:linear-gradient(90deg,#c9922a,var(--gold))}
+.vbar.base{background:#3d3420}
+.vbar.live{background:repeating-linear-gradient(135deg,rgba(255,201,74,.8) 0 4px,rgba(255,201,74,.3) 4px 8px)}
+.vv{font-family:'DM Mono',monospace;color:var(--t2);white-space:nowrap;text-align:right}
+.vv.g{color:var(--grn);font-family:inherit}
+.vv i{font-style:normal;font-size:9px;padding:1px 5px;border-radius:7px;background:rgba(255,170,61,.12);color:var(--ora);margin-left:3px}
+.vnote{font-size:11px;color:var(--t3);margin-top:10px}
+.vdonor{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+.vdn{background:var(--bg2);border:1px solid rgba(255,201,74,.22);border-radius:12px;padding:10px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.vdn.me{box-shadow:inset 0 0 0 1px var(--acc)}
+.vdm{font-size:20px;line-height:1.1}
+.vdname{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vdamt{font-family:'DM Mono',monospace;font-size:15px;color:var(--gold)}
+#mob-tbbvault.on{color:var(--gold)}
 /* LEADERBOARD */
 .lbwrap{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
 .lbtitle{font-size:26px;font-weight:900;letter-spacing:-.03em;margin-bottom:.3rem}
@@ -304,7 +389,29 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
   .mob-tabs{display:flex}
   .wrap{padding-bottom:5rem}
   .lbwrap{padding-bottom:5rem}
+  /* 手機直立：日期格改固定高度，不再用長寬比撐寬畫面 */
+  .dc{aspect-ratio:auto;min-height:58px;padding:6px 0}
+  .dgrid{gap:4px}
+  .wrap,.lbwrap{padding-left:14px;padding-right:14px}
+  .cards{gap:6px}
+  .card{padding:11px 10px}
+  .cval{font-size:clamp(12px,3.9vw,17px)}
+  .topbar{padding:0 12px}
+  .tb-r{gap:5px}
+  .prow{grid-template-columns:22px minmax(3.6em,max-content) minmax(64px,1fr) auto;gap:8px}
 }
+@media(max-width:380px){
+  .tb-brand{display:none}
+  .clbl{font-size:9px}
+}
+/* 全域保險：任何元素都不能把頁面撐出左右捲動 */
+html,body{overflow-x:hidden;max-width:100%}
+.page{overflow-x:hidden}
+.dgrid,.cards,.prow,.mcards,.stat4{min-width:0}
+.dgrid>*,.cards>*,.prow>*,.arow>*{min-width:0}
+.cval{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-l,.tb-user{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-l{flex:1 1 auto}.tb-r{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -414,6 +521,7 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
     <div class="tb-tabs">
       <button class="tbtab on" id="tbbck" onclick="showTab('ck')">📅 打卡</button>
       <button class="tbtab" id="tbblb" onclick="showTab('lb')">🏆 排行榜</button>
+      <button class="tbtab" id="tbbvault" onclick="showTab('vault')">💰 罰金庫</button>
     </div>
     <div class="tb-r">
       <div class="sdot" id="sdot"></div>
@@ -474,15 +582,16 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
   <div id="tab-lb" class="tab">
     <div class="lbwrap">
       <div class="lbtitle">🏆 排行榜</div>
-      <div class="lbsub">綠點=達標・<span style="color:var(--sick)">淺藍=病假</span>・<span style="color:var(--pers)">橘點=事假</span>・紅點=缺席</div>
-      <div id="lbsummary"></div>
-      <div class="sec" style="margin-top:1.5rem">個人排行</div>
+      <div class="lbsub">先比達標週數，再比打卡總次數・<span style="color:var(--grn)">綠=達標</span>・<span style="color:var(--red)">紅=未達</span>・<span style="color:var(--sick)">淺藍=病假</span>・<span style="color:var(--pers)">橘=事假</span></div>
+      <div class="lbseg" id="lbseg"></div>
       <div class="mtabs" id="mtabs"></div>
       <div id="pay-action"></div>
-      <div class="stat4" id="lbstats"></div>
-      <div class="sec">成員排名</div>
-      <div id="ranklist"></div>
+      <div id="lbbody"></div>
     </div>
+  </div>
+
+  <div id="tab-vault" class="tab">
+    <div class="lbwrap" id="vault"></div>
   </div>
 </div>
 
@@ -567,6 +676,9 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
   </button>
   <button class="mob-tab" id="mob-tbblb" onclick="showTab('lb')">
     <div class="mob-tab-icon">🏆</div><div>排行榜</div>
+  </button>
+  <button class="mob-tab" id="mob-tbbvault" onclick="showTab('vault')">
+    <div class="mob-tab-icon">💰</div><div>罰金庫</div>
   </button>
 </div>
 
@@ -661,6 +773,7 @@ function initFB(){
     else{
       renderApp();
       if(document.getElementById('tab-lb').classList.contains('on')) renderLb();
+      if(document.getElementById('tab-vault').classList.contains('on')) renderVault();
       if(document.getElementById('ovl-fix').classList.contains('on')) renderFix();
     }
     maybeDailyBackup();
@@ -915,7 +1028,7 @@ function showTab(id){
   document.getElementById('tbb'+id).classList.add('on');
   document.querySelectorAll('.mob-tab').forEach(b=>b.classList.remove('on'));
   const mob=document.getElementById('mob-tbb'+id);if(mob)mob.classList.add('on');
-  if(id==='lb') renderLb(); else renderApp();
+  if(id==='lb') renderLb(); else if(id==='vault') renderVault(); else renderApp();
 }
 function closeAll(){ document.querySelectorAll('.ovl').forEach(o=>o.classList.remove('on')); }
 function toast(msg){
@@ -1120,6 +1233,7 @@ function renderMembers(days,mon,t){
 }
 
 // ── LEADERBOARD ──────────────────────────
+// 單月自動統計（罰金庫用）：週的月份歸屬與排行榜相同；只計已結束週的罰款
 function monthStats(mk){
   const wks=allWeeks().filter(w=>lbMonthKey(w)===mk);
   let ck=0,fine=0,people=0;
@@ -1136,91 +1250,245 @@ function monthStats(mk){
   });
   return {ck,fine,people};
 }
-function renderLbSummary(){
-  const el=document.getElementById('lbsummary'); if(!el) return;
-  const isLive=mk=>allWeeks().some(w=>lbMonthKey(w)===mk&&!isSettled(w));
-  const auto=lbMonths().filter(mk=>mk>=AUTO_FROM).map(mk=>({label:parseInt(mk.split('-')[1])+'月',live:isLive(mk),...(isLive(mk)?{}:monthStats(mk))}));
-  const months=[...HISTORY,...auto];
-  const sinceMay=months.reduce((s,h)=>s+(h.live?0:h.fine),0);
-  const money=n=>'NT$'+n.toLocaleString();
-  const row=(lbl,ck,people,fine,cls='')=>`<div class="hrow ${cls}"><div class="hlbl">${lbl}</div><div class="hnum">${ck}</div><div class="hnum">${people}</div><div class="hnum ${fine>0?'cr':fine===0?'cg':''}">${fine==null?'—':money(fine)}</div></div>`;
-  el.innerHTML=`<div class="sec">歷史彙整</div>
-    <div class="hist">
-      <div class="hhero">
-        <div class="clbl">目前累積罰款</div>
-        <div class="htotal">${money(FIRST_SEASON.fine+sinceMay)}</div>
-        <div class="hsplit">第一屆 ${money(FIRST_SEASON.fine)} ＋ 5 月起 ${money(sinceMay)}</div>
-      </div>
-      <div class="hrow hhd"><div>期間</div><div class="hnum">打卡</div><div class="hnum">人數</div><div class="hnum">罰款</div></div>
-      ${row('第一屆','—',FIRST_SEASON.people,FIRST_SEASON.fine,'hfirst')}
-      ${months.map(h=>h.live?row(h.label+'<span class="htag">進行中</span>','—','—',null):row(h.label,h.ck,h.people,h.fine)).join('')}    </div>`;
+let lbMode='month';
+// 月份短標籤：今年只寫「7月」，跨年才寫年份
+const shortM=mk=>{ const [y,m]=mk.split('-'); return (+y===new Date().getFullYear()?'':y.slice(2)+'年')+parseInt(m)+'月'; };
+const MEDAL={1:'🥇',2:'🥈',3:'🥉'};
+// 一週一格的狀態
+function weekCell(uid,mon){
+  const p=pen(uid,mon,wkDays(mon));
+  if(p.notJoined) return {cls:'nj',txt:'—'};
+  if(p.onLv) return {cls:lvK(uid,mon)==='s'?'sick':'pers',txt:lvChar(uid,mon)};
+  if(p.ck>=NEED) return {cls:'ok',txt:p.ck};
+  return {cls:p.ended?'miss':'live',txt:p.ck};
 }
+// 期間統計：達標週數、應計週數（已結束或已達標的非請假週）、打卡次數、確定罰款
+function periodStats(uid,weeks){
+  let ok=0,due=0,ck=0,amt=0;
+  weeks.forEach(mon=>{
+    const p=pen(uid,mon,wkDays(mon));
+    if(p.notJoined) return;
+    ck+=p.ck;
+    if(p.onLv) return;
+    const hit=p.ck>=NEED;
+    if(hit) ok++;
+    if(p.ended||hit) due++;
+    amt+=endedAmt(p);
+  });
+  return {ok,due,ck,amt};
+}
+// 稱號：累積紀錄（只算已結算的週），最高者獲得，同分都給
+function computeTitles(){
+  const wks=allWeeks().filter(isSettled);
+  const st=D.members.map(m=>{
+    let ck=0,three=0,fine=0,lv=0;
+    wks.forEach(mon=>{
+      const p=pen(m.id,mon,wkDays(mon));
+      if(p.notJoined) return;
+      ck+=p.ck;
+      if(p.onLv){ lv++; return; }
+      if(p.ck===NEED) three++;
+      fine+=endedAmt(p);
+    });
+    return {id:m.id,ck,three,fine,lv};
+  });
+  const T={};
+  const give=(key,label,desc)=>{
+    const mx=Math.max(0,...st.map(s=>s[key]));
+    if(mx<=0) return;
+    st.filter(s=>s[key]===mx).forEach(s=>{ (T[s.id]=T[s.id]||[]).push({label,desc:desc(mx)}); });
+  };
+  give('ck','👑 打卡王',v=>`累積打卡最多（${v} 次）`);
+  give('three','🎯 壓線王',v=>`累積剛好 3 次的週最多（${v} 週）`);
+  give('fine','🏦 最大股東',v=>`累積罰款最多（NT$${v}）`);
+  give('lv','🩹 請假王',v=>`累積請假最多（${v} 週）`);
+  return T;
+}
+// 🔥 連續達標週數：從最近一個已結束的週往回數，請假週不中斷
+function streakOf(uid){
+  const wks=allWeeks().filter(w=>pen(uid,w,wkDays(w)).ended).reverse();
+  let n=0;
+  for(const mon of wks){
+    const p=pen(uid,mon,wkDays(mon));
+    if(p.notJoined) break;
+    if(p.onLv) continue;
+    if(p.ck>=NEED) n++; else break;
+  }
+  return n;
+}
+function badgesHtml(uid,T){
+  let h='';
+  const s=streakOf(uid);
+  if(s>=3) h+=`<span class="lbbdg f" title="連續 ${s} 週達標">🔥 ${s} 週</span>`;
+  (T[uid]||[]).forEach(t=>{ h+=`<span class="lbbdg t" title="${esc(t.desc)}">${t.label}</span>`; });
+  return h;
+}
+function rankWithTies(rows,key){
+  let r=0,prev=null;
+  rows.forEach((x,i)=>{ const k=key(x); if(k!==prev){ r=i+1; prev=k; } x.rank=r; });
+  return rows;
+}
+const avHtml=(m,i,size)=>{ const c=col(i); return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px;background:${c.bg};color:${c.c}">${initial(m.name)}</span>`; };
 
 function renderLb(){
-  renderLbSummary();
   const months=lbMonths();
+  const body=document.getElementById('lbbody');
+  document.getElementById('lbseg').innerHTML=['month','all'].map(k=>`<button class="lbsegbtn${lbMode===k?' on':''}" onclick="setLbMode('${k}')">${k==='month'?'📅 本月':'🏅 總榜'}</button>`).join('');
   if(!months.length){
     document.getElementById('mtabs').innerHTML='';
     document.getElementById('pay-action').innerHTML='';
-    document.getElementById('lbstats').innerHTML='';
-    document.getElementById('ranklist').innerHTML='<p style="color:var(--t3);font-size:13px;padding:1rem 0">個人排行 7 月起開始累積</p>';
+    body.innerHTML='<p class="lbempty">個人排行 7 月起開始累積</p>';
     return;
   }
-  if(!lbMk||(!months.includes(lbMk)&&lbMk!=='all')) lbMk=months[months.length-1];
-  document.getElementById('mtabs').innerHTML=
-    months.map(mk=>`<button class="mtab${mk===lbMk?' on':''}" onclick="setLbMk('${mk}')">${mlabel(mk)}</button>`).join('')
-    +`<button class="mtab${lbMk==='all'?' on':''}" onclick="setLbMk('all')">全部累積</button>`;
-
-  const isAll=lbMk==='all',tgtM=isAll?months:[lbMk],wks=isAll?allWeeks().filter(isSettled):allWeeks();
-  document.getElementById('pay-action').innerHTML=!isAll
-    ?`<div class="arow" style="margin-bottom:1rem"><button class="abtn ab" onclick="reqPayment('${lbMk}')">💰 記錄 ${mlabel(lbMk)} 繳款</button><button class="abtn" onclick="reqFix('${lbMk}')">✏️ 更正打卡 / 補請假</button></div>`
-    :'';
-  const scores=D.members.map((m,i)=>{
-    let ck=0,miss=0,lv=0,amt=0;
-    tgtM.forEach(mk=>wks.filter(w=>lbMonthKey(w)===mk).forEach(mon=>{ const days=wkDays(mon),p=pen(m.id,mon,days); if(p.onLv)lv++;else{ck+=p.ck;if(p.ended)miss+=p.miss;} amt+=endedAmt(p); }));
-    return {m,i,ck,miss,lv,amt,score:ck*10-miss*15+lv*5};
-  }).sort((a,b)=>b.score-a.score);
-
-  let totCk=0,totAmt=0,totLv=0;
-  scores.forEach(s=>{ totCk+=s.ck; totAmt+=s.amt; totLv+=s.lv; });
-  const paidAmt=!isAll?scores.reduce((sum,s)=>sum+(isPaid(s.m.id,lbMk)?s.amt:0),0):0;
-  document.getElementById('lbstats').innerHTML=
-    `<div class="scard"><div class="sclbl">總打卡</div><div class="scval cg">${totCk}</div></div>`
-    +`<div class="scard"><div class="sclbl">總罰款</div><div class="scval cr">NT$${totAmt}</div></div>`
-    +(!isAll
-      ?`<div class="scard"><div class="sclbl">已繳清金額</div><div class="scval cg">NT$${paidAmt}</div></div>`
-       +`<div class="scard"><div class="sclbl">參與人數</div><div class="scval ca">${D.members.length}</div></div>`
-      :`<div class="scard"><div class="sclbl">請假次數</div><div class="scval co">${totLv}</div></div>`
-       +`<div class="scard"><div class="sclbl">參與人數</div><div class="scval ca">${D.members.length}</div></div>`);
-
-  const wkList=isAll?wks:wks.filter(w=>lbMonthKey(w)===lbMk);
-  document.getElementById('ranklist').innerHTML=scores.map((s,rank)=>{
-    const c=col(s.i),medal=rank<3?MEDALS[rank]:(rank+1);
-    const dots=wkList.slice(-8).map(mon=>{ const days=wkDays(mon),p=pen(s.m.id,mon,days);
-      if(p.onLv) return `<div class="sdot2 lv-${lvK(s.m.id,mon)}"></div>`;
-      if(!p.ended) return '<div class="sdot2"></div>';
-      return p.miss===0?'<div class="sdot2 hit"></div>':'<div class="sdot2 miss"></div>';
+  const T=computeTitles();
+  if(lbMode==='month'){
+    if(!lbMk||!months.includes(lbMk)) lbMk=months[months.length-1];
+    document.getElementById('mtabs').innerHTML=months.map(mk=>`<button class="mtab${mk===lbMk?' on':''}" onclick="setLbMk('${mk}')">${shortM(mk)}</button>`).join('');
+    document.getElementById('pay-action').innerHTML=`<div class="arow" style="margin-bottom:1rem"><button class="abtn ab" onclick="reqPayment('${lbMk}')">💰 記錄 ${mlabel(lbMk)} 繳款</button><button class="abtn" onclick="reqFix('${lbMk}')">✏️ 更正打卡 / 補請假</button></div>`;
+    const wks=allWeeks().filter(w=>lbMonthKey(w)===lbMk);
+    const rows=rankWithTies(
+      D.members.map((m,i)=>({m,i,...periodStats(m.id,wks)})).sort((a,b)=>b.ok-a.ok||b.ck-a.ck||a.i-b.i),
+      x=>x.ok+'-'+x.ck);
+    const top=rows.slice(0,3);
+    const tied=x=>rows.filter(y=>y.rank===x.rank).length>1;
+    const pod=(x,cls)=>x?`<div class="lbpod ${cls}${x.m.id===me?' me':''}">
+        <div class="lbpm">${MEDAL[x.rank]||x.rank}</div>
+        ${avHtml(x.m,x.i,cls==='p1'?40:32)}
+        <div class="lbpn">${esc(x.m.name)}</div>
+        <div class="lbpc">${x.ok}<small>/${x.due}</small></div>
+        <div class="lbps">達標週・${x.ck} 次${tied(x)?'・並列':''}</div>
+        <div class="lbpt">${badgesHtml(x.m.id,T)}</div>
+      </div>`:'<div></div>';
+    const podium=`<div class="lbpodium">${pod(top[1],'p2')}${pod(top[0],'p1')}${pod(top[2],'p3')}</div>`;
+    const list=rows.slice(3).map(x=>{
+      const cells=wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('');
+      const fine=x.amt?(isPaid(x.m.id,lbMk)?`<span class="g">罰$${x.amt}・已繳</span>`:`<span class="r">罰$${x.amt}・未繳</span>`):'<span class="g">無罰款</span>';
+      return `<div class="lbrow${x.m.id===me?' me':''}">
+        <span class="lbn">${x.rank}</span>
+        <div class="lbmid"><div class="lbnm">${avHtml(x.m,x.i,22)}<span class="lbname">${esc(x.m.name)}</span>${badgesHtml(x.m.id,T)}</div><div class="lbwks">${cells}</div></div>
+        <div class="lbr"><b>${x.ok}/${x.due}</b>${fine}</div></div>`;
     }).join('');
-    const endedWks=wkList.filter(w=>{ const p2=pen(s.m.id,w,wkDays(w)); return p2.ended&&!p2.onLv; });
-    let badge='';
-    if(endedWks.length>0&&s.miss===0) badge='<span class="rbadge" style="background:rgba(61,255,173,.15);color:var(--grn)">全勤 ✨</span>';
-    else if(endedWks.length>0&&s.ck===0) badge='<span class="rbadge" style="background:rgba(255,82,82,.15);color:var(--red)">需加油 💸</span>';
-    if(!isAll&&s.amt>0) badge+=(isPaid(s.m.id,lbMk)
-      ?'<span class="rbadge" style="background:rgba(61,255,173,.15);color:var(--grn)">💰 已繳</span>'
-      :'<span class="rbadge" style="background:rgba(255,82,82,.15);color:var(--red)">💸 未繳</span>');
-    const scoreColor=s.amt===0?'cg':(!isAll&&isPaid(s.m.id,lbMk)?'cg':'cr');
-    const scoreLabel=s.amt===0?(isAll?'無罰款':'本月免罰'):(!isAll?(isPaid(s.m.id,lbMk)?'✓ 已繳清':'⚠ 尚未繳款'):'累積罰款');
-    return `<div class="rcard r${rank+1}" style="${rank===0?'border-color:rgba(255,215,0,.25)':''}">
-      <div class="rnum">${medal}</div>
-      <div class="av" style="width:40px;height:40px;font-size:16px;background:${c.bg};color:${c.c}">${initial(s.m.name)}</div>
-      <div class="rinfo"><div class="rname">${esc(s.m.name)} ${badge}</div>
-      <div class="rdetail">打卡 ${s.ck} 次・缺席 ${s.miss} 次・請假 ${s.lv} 週</div>
-      <div class="sbar">${dots}</div></div>
-      <div class="rright"><div class="rscore ${scoreColor}">NT$${s.amt}</div>
-      <div class="rscl">${scoreLabel}</div></div></div>`;
-  }).join('');
+    // 前三名的每週紀錄也列在頒獎台下方，方便對照
+    const topWeeks=top.map(x=>`<div class="lbtw"><span class="lbtwn">${MEDAL[x.rank]||x.rank} ${esc(x.m.name)}</span><div class="lbwks">${wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('')}</div>${x.amt?(isPaid(x.m.id,lbMk)?`<span class="lbtwf g">罰$${x.amt}・已繳</span>`:`<span class="lbtwf r">罰$${x.amt}・未繳</span>`):'<span class="lbtwf g">無罰款</span>'}</div>`).join('');
+    body.innerHTML=podium+`<div class="lbbox">${topWeeks}</div>`+(list?`<div class="sec" style="margin-top:14px">第 4 名起・格子為每週次數</div><div class="lbbox">${list}</div>`:'');
+  }else{
+    document.getElementById('mtabs').innerHTML='';
+    document.getElementById('pay-action').innerHTML='';
+    const settled=allWeeks().filter(isSettled);
+    if(!settled.length){ body.innerHTML='<p class="lbempty">還沒有已結算的週</p>'; return; }
+    const ms=months.filter(mk=>settled.some(w=>lbMonthKey(w)===mk));
+    const rows=rankWithTies(
+      D.members.map((m,i)=>({m,i,...periodStats(m.id,settled.filter(w=>lbMonthKey(w)>='2026-07'))})).sort((a,b)=>b.ok-a.ok||b.ck-a.ck||a.i-b.i),
+      x=>x.ok+'-'+x.ck);
+    body.innerHTML=`<div class="sec">7 月起・只算已結算的週・格子為每月達標週數</div><div class="lbbox">`+rows.map(x=>{
+      const cells=ms.map(mk=>{
+        const s=periodStats(x.m.id,settled.filter(w=>lbMonthKey(w)===mk));
+        const full=s.due>0&&s.ok===s.due;
+        return `<span class="lbwk ${full?'ok':s.due?'':'nj'} wide">${parseInt(mk.slice(5))}月 ${s.due?`${s.ok}/${s.due}`:'—'}</span>`;
+      }).join('');
+      return `<div class="lbrow${x.m.id===me?' me':''}">
+        <span class="lbn">${MEDAL[x.rank]||x.rank}</span>
+        <div class="lbmid"><div class="lbnm">${avHtml(x.m,x.i,22)}<span class="lbname">${esc(x.m.name)}</span>${badgesHtml(x.m.id,T)}</div><div class="lbwks">${cells}</div></div>
+        <div class="lbr"><b>${x.ok}/${x.due}</b><span>${x.ck} 次</span></div></div>`;
+    }).join('')+'</div>';
+  }
 }
 function setLbMk(mk){ lbMk=mk; renderLb(); }
+function setLbMode(k){ lbMode=k; renderLb(); }
+
+// ── 罰金庫 ───────────────────────────────
+let vPts=[],vRO=null;
+function renderVault(){
+  const el=document.getElementById('vault'); if(!el) return;
+  const money=n=>'NT$'+n.toLocaleString();
+  const isLive=mk=>allWeeks().some(w=>lbMonthKey(w)===mk&&!isSettled(w));
+  const auto=lbMonths().filter(mk=>mk>=AUTO_FROM).map(mk=>{ const s=monthStats(mk); return {label:parseInt(mk.split('-')[1])+'月',mk,fine:s.fine,ck:s.ck,ckTxt:String(s.ck),live:isLive(mk),auto:true}; });
+  const months=[...HISTORY.map(h=>({label:h.label,fine:h.fine,ck:parseInt(h.ck)||0,ckTxt:String(h.ck)})),...auto];
+  const settledM=months.filter(m=>!m.live);
+  const total=FIRST_SEASON.fine+settledM.reduce((s,m)=>s+m.fine,0);
+  const live=months.find(m=>m.live);
+  const lastSettled=settledM[settledM.length-1];
+  const delta=live?`本月已確定 +${money(live.fine)}（${live.label}進行中，結算後入帳）`:lastSettled?`${lastSettled.label}入帳 +${money(lastSettled.fine)}`:'';
+  // 收款進度：最新的月份
+  const cmk=lbMonths().slice(-1)[0];
+  let due=0,paid=0,unpaid=0;
+  if(cmk){
+    const wks=allWeeks().filter(w=>lbMonthKey(w)===cmk);
+    D.members.forEach(m=>{ const s=periodStats(m.id,wks); if(!s.amt) return; due+=s.amt; if(isPaid(m.id,cmk)) paid+=s.amt; else unpaid++; });
+  }
+  const collect=!cmk?'':due===0
+    ?`<div class="vcol"><div class="vcolt"><span>🧾 ${mlabel(cmk)} 收款</span><b class="g">目前沒有應收 🎉</b></div></div>`
+    :`<div class="vcol"><div class="vcolt"><span>🧾 ${mlabel(cmk)} 收款進度</span><b>${money(paid)} / ${money(due)}</b></div>
+       <div class="vmeter"><i style="width:${paid/due*100}%"></i></div>
+       <div class="vleg"><span>已入庫 ${money(paid)}</span><span class="r">待收 ${money(due-paid)}${unpaid?`（${unpaid} 人）`:''}</span></div></div>`;
+  const ckSum=settledM.reduce((s,m)=>s+m.ck,0),ckPlus=settledM.some(m=>/\+/.test(m.ckTxt));
+  const mx=settledM.reduce((a,b)=>b.fine>(a?a.fine:-1)?b:a,null);
+  const zero=settledM.filter(m=>m.fine===0).length;
+  const fmax=Math.max(1,...months.map(m=>m.fine));
+  const bars=months.map(m=>`<div class="vmb"><span class="vlb">${m.label}</span><div><div class="vbar${m.live?' live':''}" style="width:${m.fine?Math.max(m.fine/fmax*100,3):0}%"></div></div><span class="vv ${m.fine?'':'g'}">${m.live?`+${money(m.fine)} <i>進行中</i>`:m.fine?'+'+money(m.fine):'🎉 零罰款'}</span></div>`).join('');
+  el.innerHTML=`<div class="lbtitle">💰 罰金庫</div>
+    <div class="lbsub">每週沒達標的罰款都存進這裡</div>
+    <div class="vcard"><div><div class="vl">🏦 金庫總額</div><div class="vtot">${money(total)}</div><div class="vd">${delta}</div></div><div class="vicon">💰</div></div>
+    ${collect}
+    <div class="sec" style="margin-top:16px">📈 金庫成長（每一階 = 一個月入帳）</div>
+    <div class="vfig" id="vchart"></div>
+    <div class="vkpis">
+      <div class="vkpi"><div class="vkl">總打卡次數</div><div class="vkv">${ckSum.toLocaleString()}${ckPlus?'+':''}</div></div>
+      <div class="vkpi"><div class="vkl">罰最多的月</div><div class="vkv">${mx?mx.label:'—'}</div></div>
+      <div class="vkpi"><div class="vkl">零罰款月份</div><div class="vkv g">${zero} 個月</div></div>
+    </div>
+    <div class="sec" style="margin-top:16px">🪙 每月入帳</div>
+    <div class="vbox">
+      <div class="vmb first"><span class="vlb">第一屆</span><div><div class="vbar base" style="width:100%"></div></div><span class="vv">${money(FIRST_SEASON.fine)}</span></div>
+      ${bars}
+    </div>
+    <div class="sec" style="margin-top:16px">💸 累積貢獻最多（7 月起）</div>
+    ${donorHtml()}
+    <p class="vnote">5～8 月為人工統計；9 月起依打卡紀錄自動計算，進行中的月份結算後才入帳。貢獻榜依個人打卡紀錄計算，只算已結算的週。</p>`;
+  let run=FIRST_SEASON.fine; vPts=[{m:'第一屆',v:run}];
+  settledM.forEach(m=>{ run+=m.fine; vPts.push({m:m.label,v:run,zero:m.fine===0}); });
+  const fig=document.getElementById('vchart');
+  if(vRO) vRO.disconnect();
+  vRO=new ResizeObserver(drawVault); vRO.observe(fig);
+}
+// 💸 累積貢獻最多：個人累積罰款前三名（已結算的週），同金額並列
+function donorHtml(){
+  const wks=allWeeks().filter(isSettled);
+  const rows=rankWithTies(
+    D.members.map((m,i)=>({m,i,amt:wks.reduce((s,mon)=>s+endedAmt(pen(m.id,mon,wkDays(mon))),0)}))
+      .filter(x=>x.amt>0).sort((a,b)=>b.amt-a.amt||a.i-b.i),
+    x=>x.amt).filter(x=>x.rank<=3);
+  if(!rows.length) return '<div class="vbox" style="padding:14px;text-align:center;font-size:13px;color:var(--t2)">目前沒有人貢獻 🎉</div>';
+  const cols=rows.length===4?2:Math.min(3,rows.length); // 並列時 4 張改 2×2，不留單獨一張
+  return `<div class="vdonor" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${rows.map(x=>`<div class="vdn${x.m.id===me?' me':''}">
+      <div class="vdm">${MEDAL[x.rank]}</div>${avHtml(x.m,x.i,30)}
+      <div class="vdname">${esc(x.m.name)}</div>
+      <div class="vdamt">NT$${x.amt.toLocaleString()}</div>
+    </div>`).join('')}</div>`;
+}
+function drawVault(){
+  const fig=document.getElementById('vchart'); if(!fig) return;
+  const W=fig.clientWidth,H=fig.clientHeight; if(!W||!H||!vPts.length) return;
+  const m={l:6,r:6,t:24,b:20},n=vPts.length,step=(W-m.l-m.r)/n;
+  const last=vPts[n-1].v,top=Math.max(4000,Math.ceil(last/4000)*4000);
+  const y=v=>m.t+(H-m.t-m.b)*(1-v/top),base=H-m.b;
+  let area=`M${m.l},${base}`,line='';
+  vPts.forEach((p,i)=>{ const x0=m.l+i*step,x1=x0+step; area+=`L${x0},${y(p.v)}L${x1},${y(p.v)}`; line+=(i?'L':'M')+`${x0},${y(p.v)}L${x1},${y(p.v)}`; });
+  area+=`L${W-m.r},${base}Z`;
+  let g=`<defs><linearGradient id="vgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc94a" stop-opacity=".5"/><stop offset="1" stop-color="#ffc94a" stop-opacity=".04"/></linearGradient></defs>`;
+  g+=[0,top/2,top].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)"/>`).join('');
+  g+=`<path d="${area}" fill="url(#vgf)"/>`;
+  g+=`<rect x="${m.l}" y="${y(vPts[0].v)}" width="${step}" height="${base-y(vPts[0].v)}" fill="#3d3420" rx="3"/>`;
+  g+=`<path d="${line}" fill="none" stroke="#ffc94a" stroke-width="2"/>`;
+  const narrow=W<330;
+  vPts.forEach((p,i)=>{ if(narrow&&i%2&&i!==n-1) return; const x=m.l+i*step+step/2; g+=`<text x="${x}" y="${H-5}" text-anchor="middle" fill="#666">${i?p.m.replace('月',''):'首屆'}</text>`; });
+  const zi=vPts.findIndex(p=>p.zero);
+  if(zi>0) g+=`<text x="${m.l+zi*step+step/2}" y="${y(vPts[zi].v)-8}" text-anchor="middle" fill="#3dffad">零罰款</text>`;
+  const lx=W-m.r-3;
+  g+=`<circle cx="${lx}" cy="${y(last)}" r="4" fill="#ffc94a"/><text x="${lx-6}" y="${Math.max(12,y(last)-8)}" text-anchor="end" fill="#efefef">NT$${last.toLocaleString()}</text>`;
+  fig.innerHTML=`<svg>${g}</svg>`;
+}
+
 
 // ── ACTIONS ──────────────────────────────
 function tapDay(dk){
@@ -1418,7 +1686,7 @@ function togglePayment(uid,mk){
   if(nowPaid) D.payments[mk][uid]=true; else delete D.payments[mk][uid];
   fset({['payments.'+mk+'.'+uid]: nowPaid?true:deleteField()}).catch(()=>{});
   renderPayList(mk);
-  renderLb();
+  renderLb(); renderVault();
 }
 function openPayment(mk){
   document.getElementById('pay-sub').textContent=mlabel(mk)+' · 只列已結束週的罰款，點選切換繳款狀態';
@@ -1539,7 +1807,7 @@ async function removePin(){
 function exitManageMode(){ loginManageMode=false; renderLogin(); }
 
 // expose for inline onclick
-Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,restoreFromBackup,downloadBackup});
+Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,restoreFromBackup,downloadBackup});
 
 // PWA：沿用頁面上的 favicon，不再重複內嵌一份大圖
 function setupPWA(){
