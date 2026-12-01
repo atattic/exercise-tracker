@@ -15,7 +15,7 @@
 import { readFile } from 'node:fs/promises';
 
 // ── 規則（與 index.html 一致）──
-const NEED = 3, PAY = 200, MAX_PAY = 600;
+const NEED = 3;
 
 const env = process.env;
 const pad = n => String(n).padStart(2, '0');
@@ -77,11 +77,7 @@ function buildMessage(data, today) {
     lines.push('🎉 本週全員達標！', '💙金庫這週沒有進帳，大家太強了 💪');
   } else {
     lines.push('⏰ 本週還沒達標');
-    for (const b of behind) {
-      // 本週一次都還沒打卡的人，加註最高罰款
-      const fine = b.ck === 0 ? `・未補罰 $${Math.min(b.need * PAY, MAX_PAY)}` : '';
-      lines.push(`・${b.name} 差 ${b.need} 次（目前 ${b.ck} 次）${fine}`);
-    }
+    for (const b of behind) lines.push(`・${b.name} 差 ${b.need} 次（目前 ${b.ck} 次）`);
     lines.push('💙記得要去運動，還要來打卡 💪');
   }
   const foot = [`✅ 已達標 ${done.length} 人`];

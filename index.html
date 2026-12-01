@@ -293,7 +293,18 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .lbr b{font-size:15px;font-weight:500}
 .lbr span{font-size:10px;color:var(--t3)}
 .lbr .g,.lbtwf.g{color:var(--grn)}.lbr .r,.lbtwf.r{color:var(--red)}
-.lbbdg{font-size:10px;padding:1px 6px;border-radius:9px;white-space:nowrap;font-weight:500}
+.lbbdg{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap;font-weight:600;line-height:1.5}
+/* 排行列表最右邊結果格：填滿整行高度 */
+.lbres{align-self:stretch;min-width:5.4em;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 10px;white-space:nowrap}
+.lbres b{font-size:17px;font-weight:700;line-height:1.15;font-family:'DM Mono','Noto Sans TC',monospace}
+.lbres small{font-size:11px;font-weight:500;opacity:.85}
+.lbres.ok{background:rgba(61,255,173,.13);border:1px solid rgba(61,255,173,.35);color:var(--grn)}
+.lbres.fine{background:var(--red-d);border:1px solid rgba(255,82,82,.4);color:var(--red)}
+.lbres.paid{background:var(--gold-d);border:1px solid rgba(255,201,74,.38);color:var(--gold)}
+.lbres.lv{background:var(--sick-d);border:1px solid var(--sick-b);color:var(--sick)}
+.lbres.live{background:var(--bg3);border:1px solid var(--b);color:var(--t2)}
+.lbtw .lbres{min-width:4.8em;padding:4px 8px}
+.lbtw .lbres b{font-size:14px}
 .lbbdg.f{color:var(--ora);background:rgba(255,170,61,.12)}
 .lbbdg.t{color:var(--gold);background:var(--gold-d)}
 /* 罰金庫 */
@@ -1349,18 +1360,27 @@ function weekCell(uid,mon){
 }
 // 期間統計：達標週數、應計週數（已結束或已達標的非請假週）、打卡次數、確定罰款
 function periodStats(uid,weeks){
-  let ok=0,due=0,ck=0,amt=0;
+  let ok=0,due=0,ck=0,amt=0,lv=0;
   weeks.forEach(mon=>{
     const p=pen(uid,mon,wkDays(mon));
     if(p.notJoined) return;
     ck+=p.ck;
-    if(p.onLv) return;
+    if(p.onLv){ lv++; return; }
     const hit=p.ck>=NEED;
     if(hit) ok++;
     if(p.ended||hit) due++;
     amt+=endedAmt(p);
   });
-  return {ok,due,ck,amt};
+  return {ok,due,ck,amt,lv};
+}
+// 排行列表最右邊的結果格：有罰款 → 罰 $X（已繳金色／未繳紅色）；沒罰款 → 達標；整月請假 → 請假
+function resultBox(x,mk){
+  if(x.amt){
+    const paid=isPaid(x.m.id,mk);
+    return `<div class="lbres ${paid?'paid':'fine'}"><b>罰 $${x.amt}</b><small>${paid?'已繳':'未繳'}</small></div>`;
+  }
+  if(!x.due) return x.lv?'<div class="lbres lv"><b>請假</b></div>':'<div class="lbres live"><b>進行中</b></div>';
+  return '<div class="lbres ok"><b>達標</b></div>';
 }
 // 稱號：累積紀錄（只算已結算的週），最高者獲得，同分都給
 function computeTitles(){
@@ -1447,14 +1467,13 @@ function renderLb(){
     const podium=`<div class="lbpodium">${pod(top[1],'p2')}${pod(top[0],'p1')}${pod(top[2],'p3')}</div>`;
     const list=rows.slice(3).map(x=>{
       const cells=wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('');
-      const fine=x.amt?(isPaid(x.m.id,lbMk)?`<span class="g">罰$${x.amt}・已繳</span>`:`<span class="r">罰$${x.amt}・未繳</span>`):'<span class="g">無罰款</span>';
       return `<div class="lbrow${x.m.id===me?' me':''}">
         <span class="lbn">${x.rank}</span>
         <div class="lbmid"><div class="lbnm">${avHtml(x.m,x.i,22)}<span class="lbname">${esc(x.m.name)}</span>${badgesHtml(x.m.id,T)}</div><div class="lbwks">${cells}</div></div>
-        <div class="lbr"><b>${x.ok}/${x.due}</b>${fine}</div></div>`;
+        ${resultBox(x,lbMk)}</div>`;
     }).join('');
     // 前三名的每週紀錄也列在頒獎台下方，方便對照
-    const topWeeks=top.map(x=>`<div class="lbtw"><span class="lbtwn">${MEDAL[x.rank]||x.rank} ${esc(x.m.name)}</span><div class="lbwks">${wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('')}</div>${x.amt?(isPaid(x.m.id,lbMk)?`<span class="lbtwf g">罰$${x.amt}・已繳</span>`:`<span class="lbtwf r">罰$${x.amt}・未繳</span>`):'<span class="lbtwf g">無罰款</span>'}</div>`).join('');
+    const topWeeks=top.map(x=>`<div class="lbtw"><span class="lbtwn">${MEDAL[x.rank]||x.rank} ${esc(x.m.name)}</span><div class="lbwks">${wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('')}</div>${resultBox(x,lbMk)}</div>`).join('');
     body.innerHTML=podium+`<div class="lbbox">${topWeeks}</div>`+(list?`<div class="sec" style="margin-top:14px">第 4 名起・格子為每週次數</div><div class="lbbox">${list}</div>`:'');
   }else{
     document.getElementById('mtabs').innerHTML='';
