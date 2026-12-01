@@ -174,6 +174,27 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 
 /* MEMBERS */
 .mlist{display:flex;flex-direction:column;gap:7px}
+/* 本週進度條（所有成員進度） */
+.pbox{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:8px 14px}
+.prow{display:grid;grid-template-columns:24px minmax(0,6.5em) minmax(0,1fr) 4.8em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b);font-size:13px}
+.prow:last-child{border-bottom:none}
+.prow.me .pnm{color:var(--t);font-weight:600}
+.prow .av{width:24px;height:24px;font-size:11px}
+.pnm{color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnm small{font-size:10px;color:var(--t3);margin-left:3px}
+.seg{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;height:14px}
+.seg i{border-radius:3px;background:var(--bg4)}
+.seg i.on{background:var(--acc)}.seg.done i.on{background:var(--grn)}
+.seg.miss i.on{background:var(--red)}
+.seg::after{content:'';position:absolute;left:calc(3/7*100% - 1px);top:-4px;bottom:-4px;width:2px;background:var(--t);opacity:.55;border-radius:1px}
+.seg.lv{display:block;border-radius:4px}
+.seg.lv.s{background:repeating-linear-gradient(135deg,rgba(159,220,255,.55) 0 6px,rgba(159,220,255,.18) 6px 12px)}
+.seg.lv.p{background:repeating-linear-gradient(135deg,rgba(255,170,61,.6) 0 6px,rgba(255,170,61,.18) 6px 12px)}
+.seg.lv::after,.seg.nj::after{display:none}
+.seg.nj{display:block;border-radius:4px;border:1px dashed var(--b2);background:transparent}
+.pst{font-family:'DM Mono',monospace;text-align:right;white-space:nowrap;color:var(--t2)}
+.pst.g{color:var(--grn)}.pst.r{color:var(--red)}.pst.s{color:var(--sick)}.pst.p{color:var(--pers)}
+.phint{font-size:11px;color:var(--t3);margin:-3px 0 9px}
 .mc{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:13px 15px}
 .mchdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
 .mcl{display:flex;align-items:center;gap:9px}
@@ -445,7 +466,8 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
         </div>
       </div>
       <div class="sec">所有成員進度</div>
-      <div class="mlist" id="mlist"></div>
+      <div class="phint">依本週打卡次數排序・每格一次・白線為 3 次門檻</div>
+      <div class="pbox" id="mlist"></div>
     </div>
   </div>
 
@@ -1059,30 +1081,42 @@ function renderDays(days,t,editable,mon){
   }).join('');
 }
 
+// 所有成員進度：本週進度條，依本週次數排序（多的在上）；請假排在打卡者之後，未加入的最後
+function memberRank(p){ return p.notJoined?-2:p.onLv?-1:p.ck; }
 function renderMembers(days,mon,t){
-  document.getElementById('mlist').innerHTML=D.members.map((m,i)=>{
-    const c=col(i),isMe=m.id===me,p=pen(m.id,mon,days);
-    const pct=p.onLv?100:Math.min(100,Math.round(p.ck/3*100));
-    let pills='';
-    if(p.notJoined) pills='<span class="pill pg">尚未加入</span>';
-    else if(p.onLv) pills=lvPill(m.id,mon);
-    else if(p.ck>=3) pills='<span class="pill pok">達標 ✓</span>';
-    else pills=`<span class="pill pg">${p.ck}/3</span>`;
-    if(p.amt>0) pills+=`<span class="pill pw">${p.ended?'罰':'預估'} $${p.amt}</span>`;
-    const mini=days.map(d=>{
-      const dk=fmt(d),st=getSt(m.id,dk),isT=d.getTime()===t.getTime(),lv=isLv(m.id,mon);
-      return `<div class="md${lv?' lv-'+lvK(m.id,mon):st==='checked'?' ok':isT?' td':''}"></div>`;
-    }).join('');
-    const bc=p.onLv?(lvK(m.id,mon)==='s'?'var(--sick)':'var(--pers)'):p.ck>=3?'var(--grn)':'var(--acc)';
-    return `<div class="mc" style="${isMe?'border-color:'+c.c+';':''}">
-      <div class="mchdr"><div class="mcl">
-        <div class="av" style="width:32px;height:32px;font-size:12px;background:${c.bg};color:${c.c}">${initial(m.name)}</div>
-        <div><div class="mcname">${esc(m.name)}${isMe?' <span style="font-size:10px;color:var(--t3)">(我)</span>':''}</div>
-        <div class="mcrole"></div></div></div>
-        <div class="mcpills">${pills}</div></div>
-      <div class="prog"><div class="progf" style="width:${pct}%;background:${bc}"></div></div>
-      <div class="mini">${mini}</div></div>`;
+  const box=document.getElementById('mlist');
+  const rows=D.members.map((m,i)=>({m,i,p:pen(m.id,mon,days)}))
+    .sort((a,b)=>memberRank(b.p)-memberRank(a.p)||a.i-b.i);
+  // 記下重排前的位置，名次變動時做平滑移動
+  const before={};
+  box.querySelectorAll('.prow').forEach(el=>{ before[el.dataset.id]=el.getBoundingClientRect().top; });
+  box.innerHTML=rows.map(({m,i,p})=>{
+    const c=col(i),isMe=m.id===me;
+    let bar,st;
+    if(p.notJoined){ bar='<div class="seg nj"></div>'; st='<span class="pst">未加入</span>'; }
+    else if(p.onLv){
+      const k=lvK(m.id,mon);
+      bar=`<div class="seg lv ${k}"></div>`;
+      st=`<span class="pst ${k}">${k==='s'?'病假':'事假'}</span>`;
+    }else{
+      const n=Math.min(7,p.ck),done=p.ck>=NEED,missed=p.ended&&!done;
+      bar=`<div class="seg${done?' done':missed?' miss':''}">${Array.from({length:7},(_,k)=>`<i class="${k<n?'on':''}"></i>`).join('')}</div>`;
+      st=done?`<span class="pst g">✓ ${p.ck} 次</span>`
+        :p.ended?`<span class="pst r">罰 $${p.amt}</span>`
+        :`<span class="pst${p.minMiss>0?' r':''}">${p.ck}/3・差${NEED-p.ck}</span>`;
+    }
+    return `<div class="prow${isMe?' me':''}" data-id="${m.id}">
+      <div class="av" style="background:${c.bg};color:${c.c}">${initial(m.name)}</div>
+      <div class="pnm">${esc(m.name)}${isMe?'<small>(我)</small>':''}</div>
+      ${bar}${st}</div>`;
   }).join('');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  box.querySelectorAll('.prow').forEach(el=>{
+    const old=before[el.dataset.id]; if(old==null) return;
+    const dy=old-el.getBoundingClientRect().top; if(!dy) return;
+    el.style.transition='none'; el.style.transform=`translateY(${dy}px)`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{ el.style.transition='transform .35s ease'; el.style.transform=''; }));
+  });
 }
 
 // ── LEADERBOARD ──────────────────────────
