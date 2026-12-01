@@ -265,9 +265,10 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .lbpod.me{box-shadow:inset 0 0 0 1px var(--acc)}
 .lbpm{font-size:22px;line-height:1.1}
 .lbpn{font-size:13px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lbpc{font-family:'DM Mono',monospace;font-size:22px;color:var(--grn);line-height:1.1}
+.lbpc{font-family:'DM Mono',monospace;font-size:24px;font-weight:700;line-height:1.1;color:var(--t)}
+.lbpc.r1{color:#ffd54a}.lbpc.r2{color:#d6dbe3}.lbpc.r3{color:#e09a5c}
 .lbpc small{font-size:13px;color:var(--t3)}
-.lbps{font-size:10px;color:var(--t3)}
+.lbps{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--grn);line-height:1.2}
 .lbpt{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
 .lbbox{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:4px 12px}
 .lbtw{display:grid;grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b);font-size:12px}
@@ -1373,6 +1374,22 @@ function periodStats(uid,weeks){
   });
   return {ok,due,ck,amt,lv};
 }
+// 排序：打卡次數多的在前，一樣再比達標週數
+const byCkThenOk=(a,b)=>b.ck-a.ck||b.ok-a.ok||a.i-b.i;
+// 頒獎台：取排序後前 3 人（並列也最多 3 人），寫 1st／2nd／3rd 與打卡次數
+const ORD={1:'1st',2:'2nd',3:'3rd'};
+function podiumHtml(rows,T){
+  const top=rows.slice(0,3);
+  const pod=(x,cls)=>x?`<div class="lbpod ${cls}${x.m.id===me?' me':''}">
+      <div class="lbpm">${MEDAL[x.rank]||''}</div>
+      ${avHtml(x.m,x.i,cls==='p1'?40:32)}
+      <div class="lbpn">${esc(x.m.name)}</div>
+      <div class="lbpc r${x.rank}">${ORD[x.rank]||x.rank+'th'}</div>
+      <div class="lbps" title="打卡次數">${x.ck}</div>
+      <div class="lbpt">${badgesHtml(x.m.id,T)}</div>
+    </div>`:'<div></div>';
+  return `<div class="lbpodium">${pod(top[1],'p2')}${pod(top[0],'p1')}${pod(top[2],'p3')}</div>`;
+}
 // 排行列表最右邊的結果格：有罰款 → 罰 $X（已繳金色／未繳紅色）；沒罰款 → 達標；整月請假 → 請假
 function resultBox(x,mk){
   if(x.amt){
@@ -1452,19 +1469,9 @@ function renderLb(){
     document.getElementById('pay-action').innerHTML=`<div class="arow" style="margin-bottom:1rem"><button class="abtn ab" onclick="reqPayment('${lbMk}')">💰 記錄 ${mlabel(lbMk)} 繳款</button><button class="abtn" onclick="reqFix('${lbMk}')">✏️ 更正打卡 / 補請假</button></div>`;
     const wks=allWeeks().filter(w=>lbMonthKey(w)===lbMk);
     const rows=rankWithTies(
-      D.members.map((m,i)=>({m,i,...periodStats(m.id,wks)})).sort((a,b)=>b.ok-a.ok||b.ck-a.ck||a.i-b.i),
-      x=>x.ok+'-'+x.ck);
-    const top=rows.slice(0,3);
-    const tied=x=>rows.filter(y=>y.rank===x.rank).length>1;
-    const pod=(x,cls)=>x?`<div class="lbpod ${cls}${x.m.id===me?' me':''}">
-        <div class="lbpm">${MEDAL[x.rank]||x.rank}</div>
-        ${avHtml(x.m,x.i,cls==='p1'?40:32)}
-        <div class="lbpn">${esc(x.m.name)}</div>
-        <div class="lbpc">${x.ok}<small>/${x.due}</small></div>
-        <div class="lbps">達標週・${x.ck} 次${tied(x)?'・並列':''}</div>
-        <div class="lbpt">${badgesHtml(x.m.id,T)}</div>
-      </div>`:'<div></div>';
-    const podium=`<div class="lbpodium">${pod(top[1],'p2')}${pod(top[0],'p1')}${pod(top[2],'p3')}</div>`;
+      D.members.map((m,i)=>({m,i,...periodStats(m.id,wks)})).sort(byCkThenOk),
+      x=>x.ck+'-'+x.ok);
+    const podium=podiumHtml(rows,T);
     const list=rows.slice(3).map(x=>{
       const cells=wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('');
       return `<div class="lbrow${x.m.id===me?' me':''}">
@@ -1472,9 +1479,7 @@ function renderLb(){
         <div class="lbmid"><div class="lbnm">${avHtml(x.m,x.i,22)}<span class="lbname">${esc(x.m.name)}</span>${badgesHtml(x.m.id,T)}</div><div class="lbwks">${cells}</div></div>
         ${resultBox(x,lbMk)}</div>`;
     }).join('');
-    // 前三名的每週紀錄也列在頒獎台下方，方便對照
-    const topWeeks=top.map(x=>`<div class="lbtw"><span class="lbtwn">${MEDAL[x.rank]||x.rank} ${esc(x.m.name)}</span><div class="lbwks">${wks.map(mon=>{ const c=weekCell(x.m.id,mon); return `<span class="lbwk ${c.cls}" title="${fmtS(mon)} 週">${c.txt}</span>`; }).join('')}</div>${resultBox(x,lbMk)}</div>`).join('');
-    body.innerHTML=podium+`<div class="lbbox">${topWeeks}</div>`+(list?`<div class="sec" style="margin-top:14px">第 4 名起・格子為每週次數</div><div class="lbbox">${list}</div>`:'');
+    body.innerHTML=podium+(list?`<div class="sec" style="margin-top:14px">第 4 名起・格子為每週次數</div><div class="lbbox">${list}</div>`:'');
   }else{
     document.getElementById('mtabs').innerHTML='';
     document.getElementById('pay-action').innerHTML='';
@@ -1483,8 +1488,8 @@ function renderLb(){
     const ms=months.filter(mk=>settled.some(w=>lbMonthKey(w)===mk));
     const allW=settled.filter(w=>lbMonthKey(w)>='2026-07');
     const rows=rankWithTies(
-      D.members.map((m,i)=>({m,i,...periodStats(m.id,allW)})).sort((a,b)=>b.ok-a.ok||b.ck-a.ck||a.i-b.i),
-      x=>x.ok+'-'+x.ck);
+      D.members.map((m,i)=>({m,i,...periodStats(m.id,allW)})).sort(byCkThenOk),
+      x=>x.ck+'-'+x.ok);
     // 一個月一格：有缺 → 紅底寫缺幾次；沒缺但有請假 → 請假色；全月達標 → 填滿綠色
     const mCell=(uid,mk)=>{
       const lbl=parseInt(mk.slice(5))+'月';
@@ -1507,12 +1512,12 @@ function renderLb(){
       return `<span class="hmc" style="background:linear-gradient(90deg,${stops.join(',')})" title="${lbl}：${parts}"></span>`;
     };
     const icons=uid=>(T[uid]||[]).map(t=>`<span title="${esc(t.label+'：'+t.desc)}">${t.label.split(' ')[0]}</span>`).join('');
-    const head=`<span></span><span></span>${ms.map(mk=>`<span class="hmh">${parseInt(mk.slice(5))}月</span>`).join('')}<span class="hmh hmr">達標</span>`;
+    const head=`<span></span><span></span>${ms.map(mk=>`<span class="hmh">${parseInt(mk.slice(5))}月</span>`).join('')}<span class="hmh hmr">次數</span>`;
     const lines=rows.map(x=>`<span class="hmn">${MEDAL[x.rank]||x.rank}</span>
       <span class="hmname${x.m.id===me?' me':''}">${avHtml(x.m,x.i,22)}<span class="hmnt">${esc(x.m.name)}</span><span class="hmic">${icons(x.m.id)}</span></span>
       ${ms.map(mk=>mCell(x.m.id,mk)).join('')}
-      <span class="hmtot"><b>${x.ok}/${x.due}</b><small>${x.ck} 次</small></span>`).join('');
-    body.innerHTML=`<div class="hmleg"><span><i class="hmc ok"></i>全月達標</span><span><i class="hmc sick"></i>病假</span><span><i class="hmc pers"></i>事假</span><span><i class="hmc miss">2</i>缺 2 次</span></div>
+      <span class="hmtot"><b>${x.ck}</b><small>達標 ${x.ok} 週</small></span>`).join('');
+    body.innerHTML=podiumHtml(rows,T)+`<div class="hmleg"><span><i class="hmc ok"></i>全月達標</span><span><i class="hmc sick"></i>病假</span><span><i class="hmc pers"></i>事假</span><span><i class="hmc miss">2</i>缺 2 次</span></div>
       <div class="lbbox hmwrap"><div class="hmgrid" style="grid-template-columns:1.4em minmax(5.2em,max-content) repeat(${ms.length},minmax(24px,1fr)) auto">${head}${lines}</div></div>
       <div class="sec" style="margin-top:8px">7 月起・只算已結算的週・同一月有缺次數時只標缺幾次</div>`;
   }
