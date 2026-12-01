@@ -87,6 +87,18 @@ function buildMessage(data, today) {
   return lines.join('\n');
 }
 
+// 預覽模式用：不發訊息，只確認 token 有效、機器人在群組裡（這兩個查詢不會消耗訊息額度）
+async function checkLine() {
+  const h = { Authorization: `Bearer ${env.LINE_CHANNEL_ACCESS_TOKEN}` };
+  const bot = await fetch('https://api.line.me/v2/bot/info', { headers: h });
+  if (!bot.ok) throw new Error(`LINE token 無效：HTTP ${bot.status} ${await bot.text()}`);
+  console.log(`LINE 機器人：${(await bot.json()).displayName} ✓`);
+  const grp = await fetch(`https://api.line.me/v2/bot/group/${encodeURIComponent(env.LINE_GROUP_ID)}/summary`, { headers: h });
+  if (!grp.ok) throw new Error(`找不到 LINE 群組（群組 ID 錯誤，或機器人不在群組裡）：HTTP ${grp.status} ${await grp.text()}`);
+  console.log(`LINE 群組：${(await grp.json()).groupName} ✓`);
+  console.log('LINE 設定正常，取消勾選「只預覽訊息」再執行一次就會真的發送。');
+}
+
 async function pushLine(text) {
   const { LINE_CHANNEL_ACCESS_TOKEN: token, LINE_GROUP_ID: to } = env;
   if (!token || !to) throw new Error('缺少 LINE_CHANNEL_ACCESS_TOKEN 或 LINE_GROUP_ID');
@@ -102,6 +114,10 @@ const data = await loadData();
 const msg = buildMessage(data, taipeiToday());
 if (!msg) { console.log('本週全員達標，依設定不發送。'); process.exit(0); }
 console.log(msg);
-if (env.DRY_RUN === '1') { console.log('\n（DRY_RUN：未發送到 LINE）'); process.exit(0); }
+if (env.DRY_RUN === '1') {
+  console.log('\n（DRY_RUN：未發送到 LINE）');
+  if (env.LINE_CHANNEL_ACCESS_TOKEN && env.LINE_GROUP_ID) await checkLine();
+  process.exit(0);
+}
 await pushLine(msg);
 console.log('\n已發送到 LINE 群組 ✓');

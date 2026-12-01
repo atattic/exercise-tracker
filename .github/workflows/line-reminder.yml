@@ -2,8 +2,8 @@ name: 未達標 LINE 提醒
 
 on:
   schedule:
-    # 每週日 12:00 台灣時間 = 週日 04:00 UTC（GitHub 排程可能延遲 5～30 分鐘）
-    - cron: '0 4 * * 0'
+    # 每週日 18:00 台灣時間 = 週日 10:00 UTC（GitHub 排程可能延遲 5～30 分鐘）
+    - cron: '0 10 * * 0'
   workflow_dispatch:
     inputs:
       dry_run:
