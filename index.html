@@ -106,6 +106,14 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .wrap{max-width:860px;margin:0 auto;padding:1.5rem 1.25rem 4rem}
 
 /* WEEK NAV */
+/* 未達標提醒條 */
+.remind{display:flex;align-items:center;gap:10px;border-radius:var(--r);padding:11px 12px 11px 14px;margin-bottom:12px;background:rgba(255,170,61,.1);border:1px solid rgba(255,170,61,.4)}
+.remind[hidden]{display:none}
+.remind.hard{background:var(--red-d);border-color:rgba(255,82,82,.4)}
+.remind .ri{font-size:22px;line-height:1;flex:0 0 auto}
+.remind .rt{flex:1;min-width:0;font-size:13px;line-height:1.45;color:var(--t)}
+.remind .rt small{display:block;font-size:11px;color:var(--t2)}
+.remind .rx{flex:0 0 auto;width:28px;height:28px;border-radius:6px;border:1px solid var(--b);background:transparent;color:var(--t2);cursor:pointer;font-size:13px}
 .wknav{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:10px 13px;margin-bottom:1.25rem}
 .wkbtn{width:28px;height:28px;background:transparent;border:1px solid var(--b);border-radius:6px;color:var(--t2);cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .15s}
 .wkbtn:hover:not(:disabled){border-color:var(--b2);color:var(--t)}
@@ -568,6 +576,7 @@ html,body{overflow-x:hidden;max-width:100%}
 
   <div id="tab-ck" class="tab on">
     <div class="wrap">
+      <div class="remind" id="remind" hidden></div>
       <div class="wknav">
         <button class="wkbtn" id="btn-prev" onclick="chWk(-1)">‹</button>
         <div class="wkinfo">
@@ -1173,6 +1182,7 @@ function renderApp(){
   tEl.textContent=`NT$${tot}`; tEl.className=`cval ${tot===0?'cg':'co'}`;
 
   renderBanner(p);
+  renderRemind(p,isCur);
   renderDays(days,t,editable,mon);
 
   const actOk=editable&&!p.notJoined;
@@ -1189,6 +1199,33 @@ function renderApp(){
   renderMembers(days,mon,t);
 }
 
+// 未達標提醒條：本週剩 3 天以內（週五起）還沒達標，或已經補不回來時，顯示在打卡頁最上方
+function renderRemind(p,isCur){
+  const el=document.getElementById('remind'); if(!el) return;
+  const today=fmt(new Date());
+  let dismissed=false; try{ dismissed=localStorage.getItem('remind-dismiss')===me+'|'+today; }catch(e){}
+  const show=isCur&&!p.notJoined&&!p.onLv&&!p.ended&&p.ck<NEED&&(p.rem<=3||p.minMiss>0)&&!dismissed;
+  if(!show){ el.hidden=true; el.innerHTML=''; return; }
+  const need=NEED-p.ck;
+  const when=p.rem===1?'今天是本週最後一天':`本週只剩 ${p.rem} 天`;
+  let icon,main,sub,hard=false;
+  if(p.minMiss>0){
+    hard=true; icon='⚠️';
+    main=`${when}，最多只能補到 ${p.ck+p.rem} 次`;
+    sub=`已確定至少罰 NT$${p.minAmt}，能多補一次就少罰 NT$${PAY}`;
+  }else{
+    icon='⏰';
+    main=`${when}，還差 ${need} 次達標！`;
+    sub=`沒補到會罰 NT$${Math.min(need*PAY,MAX_PAY)}`;
+  }
+  el.className='remind'+(hard?' hard':'');
+  el.innerHTML=`<span class="ri">${icon}</span><span class="rt">${main}<small>${sub}</small></span><button class="rx" onclick="dismissRemind()" aria-label="今天不再顯示">✕</button>`;
+  el.hidden=false;
+}
+function dismissRemind(){
+  try{ localStorage.setItem('remind-dismiss',me+'|'+fmt(new Date())); }catch(e){}
+  const el=document.getElementById('remind'); if(el){ el.hidden=true; }
+}
 function renderBanner(p){
   const bn=document.getElementById('banner');
   const set=(cls,tc,tt,dt,nt,ac,at)=>{
@@ -1442,10 +1479,13 @@ function renderLb(){
       });
       if(!joined) return `<span class="hmc nj" title="${lbl}：尚未加入"></span>`;
       if(miss) return `<span class="hmc miss" title="${lbl}：缺 ${miss} 次（${missWk} 週未達）・罰 $${amt}">${miss}</span>`;
-      if(sick&&pers) return `<span class="hmc both" title="${lbl}：病假 ${sick} 週、事假 ${pers} 週，其餘達標"></span>`;
-      if(sick) return `<span class="hmc sick" title="${lbl}：病假 ${sick} 週，其餘達標"></span>`;
-      if(pers) return `<span class="hmc pers" title="${lbl}：事假 ${pers} 週，其餘達標"></span>`;
-      return `<span class="hmc ok" title="${lbl}：全月達標（${ok} 週）"></span>`;
+      if(!sick&&!pers) return `<span class="hmc ok" title="${lbl}：全月達標（${ok} 週）"></span>`;
+      // 沒有缺：依該月週數占比，由左到右填 達標（綠）→ 病假（淺藍）→ 事假（橘）
+      const tot=ok+sick+pers,segs=[[ok,'rgba(61,255,173,.78)'],[sick,'rgba(159,220,255,.8)'],[pers,'rgba(255,170,61,.82)']];
+      let at=0;const stops=[];
+      segs.forEach(([n,c])=>{ if(!n) return; const a=at/tot*100,b=(at+n)/tot*100; stops.push(`${c} ${a}%`,`${c} ${b}%`); at+=n; });
+      const parts=[ok?`達標 ${ok} 週`:'',sick?`病假 ${sick} 週`:'',pers?`事假 ${pers} 週`:''].filter(Boolean).join('、');
+      return `<span class="hmc" style="background:linear-gradient(90deg,${stops.join(',')})" title="${lbl}：${parts}"></span>`;
     };
     const icons=uid=>(T[uid]||[]).map(t=>`<span title="${esc(t.label+'：'+t.desc)}">${t.label.split(' ')[0]}</span>`).join('');
     const head=`<span></span><span></span>${ms.map(mk=>`<span class="hmh">${parseInt(mk.slice(5))}月</span>`).join('')}<span class="hmh hmr">達標</span>`;
@@ -1890,7 +1930,7 @@ async function removePin(){
 function exitManageMode(){ loginManageMode=false; renderLogin(); }
 
 // expose for inline onclick
-Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,restoreFromBackup,downloadBackup});
+Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,dismissRemind,restoreFromBackup,downloadBackup});
 
 // PWA：沿用頁面上的 favicon，不再重複內嵌一份大圖
 function setupPWA(){
