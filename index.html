@@ -402,6 +402,8 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 
 /* MODALS */
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:none;align-items:center;justify-content:center;padding:1rem}
+/* 系統密碼視窗可能從其他視窗（例如個人設定）裡叫出來，要永遠疊在最上層 */
+#ovl-syspwd{z-index:220}
 .ovl.on{display:flex}
 .modal{background:var(--bg2);border:1px solid var(--b2);border-radius:var(--r);padding:22px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto}
 .mtitle{font-size:16px;font-weight:700;margin-bottom:5px}
