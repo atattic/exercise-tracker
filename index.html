@@ -214,6 +214,37 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .md.ok{background:var(--grn)}.md.lv-s{background:var(--sick)}.md.lv-p{background:var(--pers)}.md.td{background:var(--b3)}
 
 :root{--gold:#ffc94a;--gold-d:rgba(255,201,74,.1)}
+/* 頭貼設定 */
+.avrow{display:flex;gap:10px;align-items:center}
+.avprev{width:42px;height:42px;font-size:19px;flex:0 0 auto}
+.avprev.bad{box-shadow:0 0 0 2px var(--red)}
+/* 標籤說明 */
+.lblegend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:12px 14px;margin-bottom:1.25rem}
+.lblegend .lgi{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t2);min-width:0}
+.lblegend .lgi .lbbdg{flex:0 0 auto}
+@media(max-width:360px){.lblegend{grid-template-columns:minmax(0,1fr)}}
+/* 總榜月熱力格 */
+.hmleg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--t2);margin-bottom:10px}
+.hmleg span{display:inline-flex;align-items:center;gap:6px}
+.hmleg .hmc{width:20px;height:16px;font-size:10px}
+.hmwrap{overflow-x:auto;padding:10px 10px}
+.hmgrid{display:grid;gap:6px 4px;align-items:center;min-width:max-content}
+.hmh{font-size:11px;color:var(--t3);text-align:center;font-family:'DM Mono',monospace}
+.hmh.hmr{text-align:right;font-family:inherit}
+.hmn{font-family:'DM Mono',monospace;font-size:13px;color:var(--t2);text-align:center}
+.hmname{display:flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.hmname.me .hmnt{color:var(--acc)}
+.hmic{font-size:11px;letter-spacing:0}
+.hmc{display:inline-grid;place-items:center;height:26px;border-radius:5px;font-family:'DM Mono',monospace;font-size:12px;font-weight:500;font-style:normal}
+.hmc.ok{background:rgba(61,255,173,.78)}
+.hmc.sick{background:rgba(159,220,255,.8)}
+.hmc.pers{background:rgba(255,170,61,.82)}
+.hmc.both{background:linear-gradient(135deg,rgba(159,220,255,.8) 50%,rgba(255,170,61,.82) 50%)}
+.hmc.miss{background:rgba(255,82,82,.18);box-shadow:inset 0 0 0 1px rgba(255,82,82,.55);color:var(--red)}
+.hmc.nj{background:transparent;box-shadow:inset 0 0 0 1px var(--b)}
+.hmtot{display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace;white-space:nowrap;padding-left:2px}
+.hmtot b{font-size:13px;font-weight:500}
+.hmtot small{font-size:10px;color:var(--t3)}
 /* LEADERBOARD v2：本月／總榜 */
 .lbseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;background:var(--bg2);border:1px solid var(--b);border-radius:10px;padding:3px;margin-bottom:12px;max-width:420px}
 .lbsegbtn{padding:8px 0;border:0;border-radius:7px;background:transparent;color:var(--t2);font-size:13px;font-family:inherit;cursor:pointer}
@@ -494,7 +525,11 @@ html,body{overflow-x:hidden;max-width:100%}
     <div class="msub">設定姓名與個人密碼</div>
     <div class="setup-field">
       <label class="setup-label">姓名（最多 8 字）</label>
-      <input class="setup-input" id="nm-name" placeholder="輸入你的名字" maxlength="8">
+      <input class="setup-input" id="nm-name" placeholder="輸入你的名字" maxlength="8" oninput="avPreview('nm')">
+    </div>
+    <div class="setup-field">
+      <label class="setup-label">頭貼文字（1 個中文字、英文字母或 emoji；留空用姓名第一個字）</label>
+      <div class="avrow"><span class="av avprev" id="nm-avprev"></span><input class="setup-input" id="nm-av" placeholder="例如：舒、A、🏃" maxlength="12" autocomplete="off" oninput="avPreview('nm')"></div>
     </div>
     <div class="setup-field">
       <label class="setup-label">設定 4 位數密碼（選填）</label>
@@ -582,7 +617,12 @@ html,body{overflow-x:hidden;max-width:100%}
   <div id="tab-lb" class="tab">
     <div class="lbwrap">
       <div class="lbtitle">🏆 排行榜</div>
-      <div class="lbsub">先比達標週數，再比打卡總次數・<span style="color:var(--grn)">綠=達標</span>・<span style="color:var(--red)">紅=未達</span>・<span style="color:var(--sick)">淺藍=病假</span>・<span style="color:var(--pers)">橘=事假</span></div>
+      <div class="lblegend">
+        <div class="lgi"><span class="lbbdg t">👑 打卡王</span>打卡次數最多</div>
+        <div class="lgi"><span class="lbbdg t">🎯 壓線王</span>都只剛好打 3 次</div>
+        <div class="lgi"><span class="lbbdg t">🏦 最大金主</span>累積罰款最多</div>
+        <div class="lgi"><span class="lbbdg t">🩹 請假王</span>請假週數最多</div>
+      </div>
       <div class="lbseg" id="lbseg"></div>
       <div class="mtabs" id="mtabs"></div>
       <div id="pay-action"></div>
@@ -611,10 +651,14 @@ html,body{overflow-x:hidden;max-width:100%}
 <div class="ovl" id="ovlset">
   <div class="modal">
     <div class="mtitle">個人設定</div>
-    <div class="msub">修改你的名稱或密碼</div>
+    <div class="msub">修改你的名稱、頭貼或密碼</div>
     <div class="setup-field">
       <label class="setup-label">姓名</label>
-      <input class="setup-input" id="set-name" maxlength="8">
+      <input class="setup-input" id="set-name" maxlength="8" oninput="avPreview('set')">
+    </div>
+    <div class="setup-field">
+      <label class="setup-label">頭貼文字（1 個中文字、英文字母或 emoji；留空用姓名第一個字）</label>
+      <div class="avrow"><span class="av avprev" id="set-avprev"></span><input class="setup-input" id="set-av" placeholder="例如：舒、A、🏃" maxlength="12" autocomplete="off" oninput="avPreview('set')"></div>
     </div>
     <div style="height:1px;background:var(--b);margin:14px 0"></div>
     <div style="font-size:11px;color:var(--t2);margin-bottom:10px">密碼設定（留空表示不改）</div>
@@ -730,6 +774,10 @@ let dailyDoneFor=null;   // 記錄今天是否已做過每日備份
 // ── HTML 跳脫（避免名字被塞入 HTML 程式碼）──
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initial=name=>esc(Array.from(String(name||'?'))[0]||'?');
+// 頭貼文字：成員自訂（1 個中文字／英文字母／emoji），沒設定就用姓名第一個字
+const avTxt=m=>m&&m.av?esc(m.av):initial(m&&m.name);
+const AV_RE=/^(?:\p{Script=Han}|[A-Za-z]|\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic})*|\p{Regional_Indicator}{2})$/u;
+const validAv=v=>!v||AV_RE.test(v);
 
 // ── FIREBASE ────────────────────────────
 const configured = FB.apiKey !== "YOUR_API_KEY";
@@ -1053,7 +1101,7 @@ function renderLogin(){
     const c2=col(midx(m.id));
     const hasPin=m.pin&&m.pin.length===4;
     return `<div class="mcard" onclick="openPin('${m.id}')" style="border-color:${c2.c}33;position:relative">
-      <div class="mcard-av" style="background:${c2.bg};color:${c2.c}">${initial(m.name)}</div>
+      <div class="mcard-av" style="background:${c2.bg};color:${c2.c}">${avTxt(m)}</div>
       <div class="mcard-name">${esc(m.name)}</div>
       <div class="mcard-role">成員</div>
       <div class="mcard-arr" style="font-size:12px;color:var(--t3)">${hasPin?'🔒':''}</div>
@@ -1112,7 +1160,7 @@ function renderApp(){
   document.getElementById('mynm').textContent=m.name;
   document.getElementById('myrole').textContent='';
   const av=document.getElementById('myav');
-  av.innerHTML=initial(m.name); av.style.background=c.bg; av.style.color=c.c;
+  av.innerHTML=avTxt(m); av.style.background=c.bg; av.style.color=c.c;
 
   const p=pen(me,mon,days);
   document.getElementById('myn').textContent=p.ck;
@@ -1219,7 +1267,7 @@ function renderMembers(days,mon,t){
         :`<span class="pst${p.minMiss>0?' r':''}">${p.ck}/3・差${NEED-p.ck}</span>`;
     }
     return `<div class="prow${isMe?' me':''}" data-id="${m.id}">
-      <div class="av" style="background:${c.bg};color:${c.c}">${initial(m.name)}</div>
+      <div class="av" style="background:${c.bg};color:${c.c}">${avTxt(m)}</div>
       <div class="pnm">${esc(m.name)}${isMe?'<small>(我)</small>':''}</div>
       ${bar}${st}</div>`;
   }).join('');
@@ -1298,20 +1346,20 @@ function computeTitles(){
     if(mx<=0) return;
     st.filter(s=>s[key]===mx).forEach(s=>{ (T[s.id]=T[s.id]||[]).push({label,desc:desc(mx)}); });
   };
-  give('ck','👑 打卡王',v=>`累積打卡最多（${v} 次）`);
-  give('three','🎯 壓線王',v=>`累積剛好 3 次的週最多（${v} 週）`);
-  give('fine','🏦 最大股東',v=>`累積罰款最多（NT$${v}）`);
-  give('lv','🩹 請假王',v=>`累積請假最多（${v} 週）`);
+  give('ck','👑 打卡王',v=>`打卡次數最多（${v} 次）`);
+  give('three','🎯 壓線王',v=>`剛好打 3 次的週數最多（${v} 週）`);
+  give('fine','🏦 最大金主',v=>`累積罰款最多（NT$${v}）`);
+  give('lv','🩹 請假王',v=>`請假週數最多（${v} 週）`);
   return T;
 }
-// 🔥 連續達標週數：從最近一個已結束的週往回數，請假週不中斷
+// 🔥 連續達標週數：從最近一個已結束的週往回數，遇到未達標或請假就中斷
 function streakOf(uid){
   const wks=allWeeks().filter(w=>pen(uid,w,wkDays(w)).ended).reverse();
   let n=0;
   for(const mon of wks){
     const p=pen(uid,mon,wkDays(mon));
     if(p.notJoined) break;
-    if(p.onLv) continue;
+    if(p.onLv) break;
     if(p.ck>=NEED) n++; else break;
   }
   return n;
@@ -1328,7 +1376,7 @@ function rankWithTies(rows,key){
   rows.forEach((x,i)=>{ const k=key(x); if(k!==prev){ r=i+1; prev=k; } x.rank=r; });
   return rows;
 }
-const avHtml=(m,i,size)=>{ const c=col(i); return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px;background:${c.bg};color:${c.c}">${initial(m.name)}</span>`; };
+const avHtml=(m,i,size)=>{ const c=col(i); return `<span class="av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*.45)}px;background:${c.bg};color:${c.c}">${avTxt(m)}</span>`; };
 
 function renderLb(){
   const months=lbMonths();
@@ -1377,20 +1425,37 @@ function renderLb(){
     const settled=allWeeks().filter(isSettled);
     if(!settled.length){ body.innerHTML='<p class="lbempty">還沒有已結算的週</p>'; return; }
     const ms=months.filter(mk=>settled.some(w=>lbMonthKey(w)===mk));
+    const allW=settled.filter(w=>lbMonthKey(w)>='2026-07');
     const rows=rankWithTies(
-      D.members.map((m,i)=>({m,i,...periodStats(m.id,settled.filter(w=>lbMonthKey(w)>='2026-07'))})).sort((a,b)=>b.ok-a.ok||b.ck-a.ck||a.i-b.i),
+      D.members.map((m,i)=>({m,i,...periodStats(m.id,allW)})).sort((a,b)=>b.ok-a.ok||b.ck-a.ck||a.i-b.i),
       x=>x.ok+'-'+x.ck);
-    body.innerHTML=`<div class="sec">7 月起・只算已結算的週・格子為每月達標週數</div><div class="lbbox">`+rows.map(x=>{
-      const cells=ms.map(mk=>{
-        const s=periodStats(x.m.id,settled.filter(w=>lbMonthKey(w)===mk));
-        const full=s.due>0&&s.ok===s.due;
-        return `<span class="lbwk ${full?'ok':s.due?'':'nj'} wide">${parseInt(mk.slice(5))}月 ${s.due?`${s.ok}/${s.due}`:'—'}</span>`;
-      }).join('');
-      return `<div class="lbrow${x.m.id===me?' me':''}">
-        <span class="lbn">${MEDAL[x.rank]||x.rank}</span>
-        <div class="lbmid"><div class="lbnm">${avHtml(x.m,x.i,22)}<span class="lbname">${esc(x.m.name)}</span>${badgesHtml(x.m.id,T)}</div><div class="lbwks">${cells}</div></div>
-        <div class="lbr"><b>${x.ok}/${x.due}</b><span>${x.ck} 次</span></div></div>`;
-    }).join('')+'</div>';
+    // 一個月一格：有缺 → 紅底寫缺幾次；沒缺但有請假 → 請假色；全月達標 → 填滿綠色
+    const mCell=(uid,mk)=>{
+      const lbl=parseInt(mk.slice(5))+'月';
+      let joined=0,ok=0,miss=0,missWk=0,sick=0,pers=0,amt=0;
+      settled.filter(w=>lbMonthKey(w)===mk).forEach(mon=>{
+        const p=pen(uid,mon,wkDays(mon));
+        if(p.notJoined) return;
+        joined++;
+        if(p.onLv){ if(getLvType(uid,mon)==='sick') sick++; else pers++; return; }
+        if(p.ck>=NEED) ok++; else { missWk++; miss+=NEED-p.ck; amt+=endedAmt(p); }
+      });
+      if(!joined) return `<span class="hmc nj" title="${lbl}：尚未加入"></span>`;
+      if(miss) return `<span class="hmc miss" title="${lbl}：缺 ${miss} 次（${missWk} 週未達）・罰 $${amt}">${miss}</span>`;
+      if(sick&&pers) return `<span class="hmc both" title="${lbl}：病假 ${sick} 週、事假 ${pers} 週，其餘達標"></span>`;
+      if(sick) return `<span class="hmc sick" title="${lbl}：病假 ${sick} 週，其餘達標"></span>`;
+      if(pers) return `<span class="hmc pers" title="${lbl}：事假 ${pers} 週，其餘達標"></span>`;
+      return `<span class="hmc ok" title="${lbl}：全月達標（${ok} 週）"></span>`;
+    };
+    const icons=uid=>(T[uid]||[]).map(t=>`<span title="${esc(t.label+'：'+t.desc)}">${t.label.split(' ')[0]}</span>`).join('');
+    const head=`<span></span><span></span>${ms.map(mk=>`<span class="hmh">${parseInt(mk.slice(5))}月</span>`).join('')}<span class="hmh hmr">達標</span>`;
+    const lines=rows.map(x=>`<span class="hmn">${MEDAL[x.rank]||x.rank}</span>
+      <span class="hmname${x.m.id===me?' me':''}">${avHtml(x.m,x.i,22)}<span class="hmnt">${esc(x.m.name)}</span><span class="hmic">${icons(x.m.id)}</span></span>
+      ${ms.map(mk=>mCell(x.m.id,mk)).join('')}
+      <span class="hmtot"><b>${x.ok}/${x.due}</b><small>${x.ck} 次</small></span>`).join('');
+    body.innerHTML=`<div class="hmleg"><span><i class="hmc ok"></i>全月達標</span><span><i class="hmc sick"></i>病假</span><span><i class="hmc pers"></i>事假</span><span><i class="hmc miss">2</i>缺 2 次</span></div>
+      <div class="lbbox hmwrap"><div class="hmgrid" style="grid-template-columns:1.4em minmax(5.2em,max-content) repeat(${ms.length},minmax(24px,1fr)) auto">${head}${lines}</div></div>
+      <div class="sec" style="margin-top:8px">7 月起・只算已結算的週・同一月有缺次數時只標缺幾次</div>`;
   }
 }
 function setLbMk(mk){ lbMk=mk; renderLb(); }
@@ -1552,6 +1617,8 @@ const isAdmin=m=>!!(m&&(m.recorder===true||m.name==='舒章綸'));
 function openSet(){
   const m=getM(me); if(!m) return;
   document.getElementById('set-name').value=m.name;
+  document.getElementById('set-av').value=m.av||'';
+  avPreview('set');
   document.getElementById('set-pin1').value='';
   document.getElementById('set-pin2').value='';
   document.getElementById('set-restore-wrap').style.display=isAdmin(m)?'block':'none';
@@ -1564,6 +1631,8 @@ async function setSave(){
   const p2=(document.getElementById('set-pin2').value||'').trim();
   if(!nm){ toast('姓名不能空白'); return; }
   if(D.members.some(x=>x.id!==me&&x.name===nm)){ toast('已有相同名字的成員'); return; }
+  const av=(document.getElementById('set-av').value||'').trim();
+  if(!validAv(av)){ toast('頭貼只能是 1 個中文字、英文字母或 emoji'); return; }
   let newPin=null;
   if(p1||p2){
     if(!/^\d{4}$/.test(p1)){ toast('密碼必須是 4 位數字'); return; }
@@ -1573,7 +1642,7 @@ async function setSave(){
   try{
     await updateMembers(arr=>{
       const x=arr.find(y=>y.id===me); if(!x) throw new Error('找不到你的帳號');
-      x.name=nm; if(newPin!==null) x.pin=newPin;
+      x.name=nm; x.av=av; if(newPin!==null) x.pin=newPin;
     });
   }catch(e){ return; }
   closeAll(); renderApp(); renderLogin();
@@ -1607,8 +1676,20 @@ function checkPin(){
 }
 
 // ── SYSTEM PASSWORD ───────────────────────
+// 設定畫面的頭貼即時預覽
+function avPreview(pfx){
+  const el=document.getElementById(pfx+'-avprev'); if(!el) return;
+  const v=(document.getElementById(pfx+'-av').value||'').trim();
+  const nm=(document.getElementById(pfx+'-name').value||'').trim();
+  const c=pfx==='set'?col(midx(me)):col(D.members.length);
+  el.style.background=c.bg; el.style.color=c.c;
+  el.textContent=v||Array.from(nm||'?')[0];
+  el.classList.toggle('bad',!validAv(v));
+}
 function openNewMember(){
   document.getElementById('nm-name').value='';
+  document.getElementById('nm-av').value='';
+  avPreview('nm');
   document.getElementById('nm-pin').value='';
   document.getElementById('nm-pin2').value='';
   document.getElementById('ovl-newmember').classList.add('on');
@@ -1668,7 +1749,7 @@ function renderPayList(mk){
     const c=col(i),paid=isPaid(m.id,mk);
     html+=`<div class="pay-row">
       <div style="display:flex;align-items:center;gap:9px">
-        <div class="av" style="width:34px;height:34px;font-size:13px;background:${c.bg};color:${c.c}">${initial(m.name)}</div>
+        <div class="av" style="width:34px;height:34px;font-size:13px;background:${c.bg};color:${c.c}">${avTxt(m)}</div>
         <div>
           <div style="font-size:14px;font-weight:500">${esc(m.name)}</div>
           <div style="font-size:12px;${paid?'color:var(--grn)':'color:var(--red);font-weight:600'}">${paid?'✓ 已繳清 NT$'+amt:'NT$'+amt+' 未繳'}</div>
@@ -1780,6 +1861,8 @@ async function confirmNewMember(){
   const p1=(document.getElementById('nm-pin').value||'').trim();
   const p2=(document.getElementById('nm-pin2').value||'').trim();
   if(!nm){ toast('請輸入姓名'); return; }
+  const av=(document.getElementById('nm-av').value||'').trim();
+  if(!validAv(av)){ toast('頭貼只能是 1 個中文字、英文字母或 emoji'); return; }
   if(p1||p2){
     if(!/^\d{4}$/.test(p1)){ toast('密碼必須是 4 位數字'); return; }
     if(p1!==p2){ toast('兩次密碼不一致'); return; }
@@ -1790,7 +1873,7 @@ async function confirmNewMember(){
     await updateMembers(arr=>{
       if(arr.length>=MAX_MEMBERS) throw new Error(`最多 ${MAX_MEMBERS} 位成員`);
       if(arr.some(x=>x.name===nm)) throw new Error('已有相同名字的成員');
-      arr.push({id:newId,name:nm,recorder:false,pin:p1||'',joinWk});
+      arr.push({id:newId,name:nm,av,recorder:false,pin:p1||'',joinWk});
     });
   }catch(e){ return; }
   closeAll(); renderLogin(); toast(`歡迎 ${nm}！從本週開始計算`);
@@ -1807,7 +1890,7 @@ async function removePin(){
 function exitManageMode(){ loginManageMode=false; renderLogin(); }
 
 // expose for inline onclick
-Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,restoreFromBackup,downloadBackup});
+Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,restoreFromBackup,downloadBackup});
 
 // PWA：沿用頁面上的 favicon，不再重複內嵌一份大圖
 function setupPWA(){
