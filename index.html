@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>今天不練，明天掏錢</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#0c0c0c">
@@ -52,7 +52,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .mcard:active{transform:translateY(0)}
 .mcard-av{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
 .mcard-name{font-size:15px;font-weight:600}
-.mcard-role{font-size:11px;color:var(--t3)}
 .mcard-arr{font-size:16px;color:var(--t3)}
 
 /* PIN modal */
@@ -181,7 +180,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .abtn:disabled{opacity:.3;cursor:not-allowed;pointer-events:none}
 
 /* MEMBERS */
-.mlist{display:flex;flex-direction:column;gap:7px}
 /* 本週進度條（所有成員進度） */
 .pbox{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:8px 14px}
 .prow{display:grid;grid-template-columns:24px minmax(0,6.5em) minmax(0,1fr) 4.8em;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--b);font-size:13px}
@@ -203,11 +201,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .pst{font-family:'DM Mono',monospace;text-align:right;white-space:nowrap;color:var(--t2)}
 .pst.g{color:var(--grn)}.pst.r{color:var(--red)}.pst.s{color:var(--sick)}.pst.p{color:var(--pers)}
 .phint{font-size:11px;color:var(--t3);margin:-3px 0 9px}
-.mc{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:13px 15px}
-.mchdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-.mcl{display:flex;align-items:center;gap:9px}
-.mcname{font-size:14px;font-weight:500}.mcrole{font-size:10px;color:var(--t3);margin-top:1px}
-.mcpills{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .pill{padding:3px 8px;border-radius:20px;font-size:11px;font-family:'DM Mono',monospace;font-weight:500}
 .pok{background:var(--grn-d);color:var(--grn);border:1px solid rgba(61,255,173,.18)}
 .pw{background:var(--red-d);color:var(--red);border:1px solid rgba(255,82,82,.18)}
@@ -215,11 +208,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .psick{background:var(--sick-d);color:var(--sick);border:1px solid var(--sick-b)}
 .ppers{background:var(--pers-d);color:var(--pers);border:1px solid var(--pers-b)}
 .pg{background:rgba(255,255,255,.04);color:var(--t2);border:1px solid var(--b)}
-.prog{height:2px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:7px}
-.progf{height:100%;border-radius:2px;transition:width .4s}
-.mini{display:flex;gap:3px}
-.md{flex:1;height:5px;border-radius:2px;background:var(--bg4)}
-.md.ok{background:var(--grn)}.md.lv-s{background:var(--sick)}.md.lv-p{background:var(--pers)}.md.td{background:var(--b3)}
 
 :root{--gold:#ffc94a;--gold-d:rgba(255,201,74,.1)}
 /* 頭貼設定 */
@@ -247,7 +235,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .hmc.ok{background:rgba(61,255,173,.78)}
 .hmc.sick{background:rgba(159,220,255,.8)}
 .hmc.pers{background:rgba(255,170,61,.82)}
-.hmc.both{background:linear-gradient(135deg,rgba(159,220,255,.8) 50%,rgba(255,170,61,.82) 50%)}
 .hmc.miss{background:rgba(255,82,82,.18);box-shadow:inset 0 0 0 1px rgba(255,82,82,.55);color:var(--red)}
 .hmc.nj{background:transparent;box-shadow:inset 0 0 0 1px var(--b)}
 .hmtot{display:flex;flex-direction:column;align-items:flex-end;font-family:'DM Mono',monospace;white-space:nowrap;padding-left:2px}
@@ -271,10 +258,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .lbps{font-family:'DM Mono',monospace;font-size:18px;font-weight:500;color:var(--grn);line-height:1.2}
 .lbpt{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
 .lbbox{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:4px 12px}
-.lbtw{display:grid;grid-template-columns:minmax(0,5.5em) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--b);font-size:12px}
-.lbtw:last-child{border-bottom:0}
-.lbtwn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--t2)}
-.lbtwf{font-family:'DM Mono',monospace;font-size:10px;white-space:nowrap}
 .lbrow{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--b)}
 .lbrow:last-child{border-bottom:0}
 .lbrow.me .lbname{color:var(--acc)}
@@ -290,10 +273,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .lbwk.pers{background:var(--pers-d);box-shadow:inset 0 0 0 1px var(--pers-b);color:var(--pers)}
 .lbwk.live{background:transparent;box-shadow:inset 0 0 0 1px var(--acc);color:var(--acc)}
 .lbwk.nj{background:transparent;box-shadow:inset 0 0 0 1px var(--b);color:var(--t3)}
-.lbr{text-align:right;font-family:'DM Mono',monospace;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end}
-.lbr b{font-size:15px;font-weight:500}
-.lbr span{font-size:10px;color:var(--t3)}
-.lbr .g,.lbtwf.g{color:var(--grn)}.lbr .r,.lbtwf.r{color:var(--red)}
 .lbbdg{font-size:12px;padding:2px 8px;border-radius:10px;white-space:nowrap;font-weight:600;line-height:1.5}
 /* 排行列表最右邊結果格：填滿整行高度 */
 .lbres{align-self:stretch;min-width:5.4em;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 10px;white-space:nowrap}
@@ -304,8 +283,6 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .lbres.paid{background:var(--gold-d);border:1px solid rgba(255,201,74,.38);color:var(--gold)}
 .lbres.lv{background:var(--sick-d);border:1px solid var(--sick-b);color:var(--sick)}
 .lbres.live{background:var(--bg3);border:1px solid var(--b);color:var(--t2)}
-.lbtw .lbres{min-width:4.8em;padding:4px 8px}
-.lbtw .lbres b{font-size:14px}
 .lbbdg.f{color:var(--ora);background:rgba(255,170,61,.12)}
 .lbbdg.t{color:var(--gold);background:var(--gold-d)}
 /* 罰金庫 */
@@ -357,37 +334,8 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .mtab{padding:6px 14px;border:1px solid var(--b);border-radius:20px;background:transparent;color:var(--t2);font-size:12px;cursor:pointer;font-family:inherit;transition:all .15s}
 .mtab:hover{border-color:var(--b2);color:var(--t)}
 .mtab.on{background:var(--acc);border-color:var(--acc);color:#0c0c0c;font-weight:600}
-.stat4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.5rem}
-.scard{background:var(--bg2);border:1px solid var(--b);border-radius:var(--rs);padding:12px 14px}
-.sclbl{font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
-.scval{font-size:18px;font-weight:700;font-family:'DM Mono',monospace}
-.rcard{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);padding:14px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;transition:border-color .2s}
-.rcard:hover{border-color:var(--b2)}
-.rnum{font-size:22px;font-weight:900;font-family:'DM Mono',monospace;width:32px;text-align:center;flex-shrink:0}
-.r1 .rnum{color:#FFD700}.r2 .rnum{color:#C0C0C0}.r3 .rnum{color:#CD7F32}
-.rinfo{flex:1;min-width:0}
-.rname{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.rdetail{font-size:11px;color:var(--t2);margin-top:2px;font-family:'DM Mono',monospace}
-.rbadge{font-size:10px;padding:2px 7px;border-radius:10px;font-weight:500}
-.rright{text-align:right;flex-shrink:0}
-.rscore{font-size:20px;font-weight:700;font-family:'DM Mono',monospace}
-.rscl{font-size:10px;color:var(--t3);margin-top:1px}
-.sbar{display:flex;gap:3px;margin-top:6px}
-.sdot2{width:9px;height:9px;border-radius:50%;background:var(--bg4)}
-.sdot2.hit{background:var(--grn)}.sdot2.lv-s{background:var(--sick)}.sdot2.lv-p{background:var(--pers)}.sdot2.miss{background:rgba(255,82,82,.4);border:1px solid rgba(255,82,82,.3)}
 
 /* HISTORY */
-.hist{background:var(--bg2);border:1px solid var(--b);border-radius:var(--r);overflow:hidden}
-.hhero{padding:16px;background:var(--red-d);border-bottom:1px solid rgba(255,82,82,.2)}
-.htotal{font-size:30px;font-weight:700;font-family:'DM Mono',monospace;color:var(--red);letter-spacing:-.02em;line-height:1.1}
-.hsplit{font-size:11px;color:var(--t2);margin-top:6px}
-.hrow{display:grid;grid-template-columns:minmax(0,1fr) 52px 36px 84px;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--b);font-size:13px}
-.hrow.hhd{border-top:none;padding:8px 16px;font-size:10px;color:var(--t3);letter-spacing:.08em;background:var(--bg3)}
-.hrow.hfirst{background:rgba(255,255,255,.02)}
-.hlbl{font-weight:500;display:flex;align-items:center;gap:6px;white-space:nowrap}
-.hnum{text-align:right;font-family:'DM Mono',monospace}
-.hhd .hnum{font-family:inherit}
-.htag{font-size:9px;padding:1px 6px;border-radius:8px;background:rgba(255,170,61,.12);color:var(--ora);font-weight:500}
 .fixwk{padding:10px 0;border-bottom:1px solid var(--b)}
 .fixwk:last-child{border-bottom:none}
 .fixhd{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--t2);font-family:'DM Mono',monospace;margin-bottom:8px}
@@ -420,8 +368,8 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .toolbtn.grn{border:1px solid rgba(61,255,173,.3);color:var(--grn)}.toolbtn.grn:hover{background:var(--grn-d)}
 .toolbtn.blu{border:1px solid rgba(82,184,255,.25);color:var(--blu)}.toolbtn.blu:hover{background:var(--blu-d)}
 
-.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(60px);background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 18px;font-size:13px;z-index:300;transition:transform .25s;white-space:nowrap;pointer-events:none}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.toast{position:fixed;bottom:calc(1.5rem + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(60px);background:var(--bg3);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 18px;font-size:13px;z-index:300;opacity:0;transition:transform .25s,opacity .25s;max-width:calc(100vw - 32px);white-space:normal;text-align:center;pointer-events:none}
+.toast.on{transform:translateX(-50%) translateY(0);opacity:1}
 .av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
 
 .pay-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--b)}
@@ -429,19 +377,19 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 .pay-chk{width:36px;height:36px;border-radius:8px;border:1px solid var(--b);background:transparent;color:var(--t3);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
 .pay-chk:hover{border-color:var(--b2);color:var(--t)}
 .pay-chk.paid{background:var(--grn-d);border-color:rgba(61,255,173,.3);color:var(--grn)}
-.mob-tabs{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(12,12,12,.97);backdrop-filter:blur(14px);border-top:1px solid var(--b);height:56px;align-items:stretch}
+.mob-tabs{display:none;position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(12,12,12,.97);backdrop-filter:blur(14px);border-top:1px solid var(--b);height:calc(56px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);align-items:stretch}
 .mob-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;border:none;color:var(--t2);font-size:10px;cursor:pointer;font-family:inherit;transition:color .15s}
 .mob-tab.on{color:var(--acc)}
 .mob-tab-icon{font-size:20px;line-height:1}
 
 @media(max-width:600px){
   .mcards{grid-template-columns:repeat(2,1fr)}
-  .stat4{grid-template-columns:repeat(2,1fr)}
   .dc{padding:5px 2px}.dcday{font-size:8px}.dcdate{font-size:10px}.dcico{font-size:11px}
   .cval{font-size:17px}.tb-tabs{display:none}.ltitle{font-size:26px}
   .mob-tabs{display:flex}
-  .wrap{padding-bottom:5rem}
-  .lbwrap{padding-bottom:5rem}
+  .wrap{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+  .lbwrap{padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(68px + env(safe-area-inset-bottom))}
   /* 手機直立：日期格改固定高度，不再用長寬比撐寬畫面 */
   .dc{aspect-ratio:auto;min-height:58px;padding:6px 0}
   .dgrid{gap:4px}
@@ -460,7 +408,7 @@ body{font-family:'Noto Sans TC',sans-serif;background:var(--bg);color:var(--t);m
 /* 全域保險：任何元素都不能把頁面撐出左右捲動 */
 html,body{overflow-x:hidden;max-width:100%}
 .page{overflow-x:hidden}
-.dgrid,.cards,.prow,.mcards,.stat4{min-width:0}
+.dgrid,.cards,.prow,.mcards{min-width:0}
 .dgrid>*,.cards>*,.prow>*,.arow>*{min-width:0}
 .cval{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tb-l,.tb-user{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -612,7 +560,6 @@ html,body{overflow-x:hidden;max-width:100%}
             <div class="av" id="myav" style="width:36px;height:36px;font-size:14px"></div>
             <div>
               <div style="font-size:14px;font-weight:600" id="mynm"></div>
-              <div style="font-size:10px;color:var(--t3)" id="myrole"></div>
             </div>
           </div>
           <div style="font-size:13px;color:var(--t2)">本週 <strong id="myn" style="color:var(--t)">0</strong>/3</div>
@@ -840,7 +787,13 @@ function initFB(){
       push();
     }
     hideLoad();
-    if(!me){ showPage('login'); renderLogin(); }
+    if(!me){
+      // 上次在這台裝置登入過 → 自動登入；否則顯示登入頁（已在登入頁就不重設捲動位置）
+      if(!autoLogin()){
+        if(!document.getElementById('pg-login').classList.contains('on')) showPage('login');
+        renderLogin();
+      }
+    }
     else{
       renderApp();
       if(document.getElementById('tab-lb').classList.contains('on')) renderLb();
@@ -1109,24 +1062,16 @@ function toast(msg){
 }
 
 // ── LOGIN ────────────────────────────────
-// 依目前排行成績（7 月起累積）為登入排序用
-function memberScore(uid){
-  const wks=allWeeks(),mons=lbMonths();
-  let ck=0,miss=0,lv=0;
-  mons.forEach(mk=>wks.filter(w=>lbMonthKey(w)===mk).forEach(mon=>{
-    const p=pen(uid,mon,wkDays(mon)); if(p.onLv)lv++; else{ck+=p.ck; if(p.ended)miss+=p.miss;}
-  }));
-  return ck*10-miss*15+lv*5;
-}
 function renderLogin(){
-  const ordered=[...D.members].sort((a,b)=>memberScore(b.id)-memberScore(a.id));
+  // 固定依成員順序；這台裝置上次登入的人排第一個
+  let last=null; try{ last=localStorage.getItem(ME_KEY)||localStorage.getItem(ME_KEY+'-last'); }catch(e){}
+  const ordered=[...D.members].sort((a,b)=>(b.id===last)-(a.id===last));
   const memberCards=ordered.map(m=>{
     const c2=col(midx(m.id));
     const hasPin=m.pin&&m.pin.length===4;
     return `<div class="mcard" onclick="openPin('${m.id}')" style="border-color:${c2.c}33;position:relative">
       <div class="mcard-av" style="background:${c2.bg};color:${c2.c}">${avTxt(m)}</div>
       <div class="mcard-name">${esc(m.name)}</div>
-      <div class="mcard-role">成員</div>
       <div class="mcard-arr" style="font-size:12px;color:var(--t3)">${hasPin?'🔒':''}</div>
       ${loginManageMode?`<button onclick="event.stopPropagation();confirmDeleteMember('${m.id}')" style="position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:rgba(255,82,82,.15);border:1px solid rgba(255,82,82,.3);color:var(--red);font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">✕</button>`:''}
     </div>`;
@@ -1153,14 +1098,25 @@ function openPin(id){
   document.getElementById('pin-sub').textContent='請輸入你的 4 位數密碼';
   document.getElementById('ovl-pin').classList.add('on');
 }
+const ME_KEY='checkin-me';
 function doLogin(id){
   if(!getM(id)) return;
   me=id; wkOff=0;
+  try{ localStorage.setItem(ME_KEY,id); }catch(e){}
   showPage('app');
   document.getElementById('tbnm').textContent=getM(me).name;
   showTab('ck');
 }
-function doLogout(){ me=null; wkOff=0; closeAll(); showPage('login'); renderLogin(); }
+function doLogout(){
+  try{ localStorage.removeItem(ME_KEY); localStorage.setItem(ME_KEY+'-last',me||''); }catch(e){}
+  me=null; wkOff=0; closeAll(); showPage('login'); renderLogin();
+}
+// 第一次載入完成時，若這台裝置上次有登入、帳號也還在，就直接進入
+function autoLogin(){
+  let id=null; try{ id=localStorage.getItem(ME_KEY); }catch(e){}
+  if(!id||!getM(id)) return false;
+  doLogin(id); return true;
+}
 
 // ── RENDER APP ───────────────────────────
 function renderApp(){
@@ -1181,7 +1137,6 @@ function renderApp(){
 
   document.getElementById('mysec').textContent=`我的打卡 — ${m.name}`;
   document.getElementById('mynm').textContent=m.name;
-  document.getElementById('myrole').textContent='';
   const av=document.getElementById('myav');
   av.innerHTML=avTxt(m); av.style.background=c.bg; av.style.color=c.c;
 
@@ -1395,8 +1350,8 @@ function podiumHtml(rows,T){
 // 排行列表最右邊的結果格：有罰款 → 罰 $X（已繳金色／未繳紅色）；沒罰款 → 達標；整月請假 → 請假
 function resultBox(x,mk){
   if(x.amt){
-    const paid=isPaid(x.m.id,mk);
-    return `<div class="lbres ${paid?'paid':'fine'}"><b>罰 $${x.amt}</b><small>${paid?'已繳':'未繳'}</small></div>`;
+    const paid=isPaid(x.m.id,mk,x.amt),part=paid?0:paidAmt(x.m.id,mk);
+    return `<div class="lbres ${paid?'paid':'fine'}"><b>罰 $${x.amt}</b><small>${paid?'已繳':part?`還差 $${x.amt-part}`:'未繳'}</small></div>`;
   }
   if(!x.due) return x.lv?'<div class="lbres lv"><b>請假</b></div>':'<div class="lbres live"><b>進行中</b></div>';
   return '<div class="lbres ok"><b>達標</b></div>';
@@ -1545,7 +1500,7 @@ function renderVault(){
   let due=0,paid=0,unpaid=0;
   if(cmk){
     const wks=allWeeks().filter(w=>lbMonthKey(w)===cmk);
-    D.members.forEach(m=>{ const s=periodStats(m.id,wks); if(!s.amt) return; due+=s.amt; if(isPaid(m.id,cmk)) paid+=s.amt; else unpaid++; });
+    D.members.forEach(m=>{ const s=periodStats(m.id,wks); if(!s.amt) return; due+=s.amt; if(isPaid(m.id,cmk,s.amt)) paid+=s.amt; else { paid+=Math.min(paidAmt(m.id,cmk),s.amt); unpaid++; } });
   }
   const collect=!cmk?'':due===0
     ?`<div class="vcol"><div class="vcolt"><span>🧾 ${mlabel(cmk)} 收款</span><b class="g">目前沒有應收 🎉</b></div></div>`
@@ -1679,7 +1634,7 @@ function chWk(d){
 
 // ── SETTINGS ─────────────────────────────
 // 管理工具都需要系統密碼，這裡只決定「顯示與否」
-const isAdmin=m=>!!(m&&(m.recorder===true||m.name==='舒章綸'));
+const isAdmin=m=>!!(m&&m.recorder===true);
 function openSet(){
   const m=getM(me); if(!m) return;
   document.getElementById('set-name').value=m.name;
@@ -1803,7 +1758,11 @@ function checkSysPwd(){
 }
 
 // ── PAYMENTS ─────────────────────────────
-const isPaid=(uid,mk)=>!!(D.payments[mk]?.[uid]);
+// 繳款紀錄存「繳了多少錢」；舊資料的 true 視為已繳清。罰款後來變多，就會變回未繳並顯示差額
+const paidAmt=(uid,mk)=>{ const v=D.payments[mk]?.[uid]; return typeof v==='number'?v:0; };
+const isPaid=(uid,mk,amt)=>{ const v=D.payments[mk]?.[uid]; return v===true||(typeof v==='number'&&v>=amt); };
+// 某人某月已結束週的罰款
+const monthFine=(uid,mk)=>allWeeks().filter(w=>lbMonthKey(w)===mk).reduce((s,mon)=>s+endedAmt(pen(uid,mon,wkDays(mon))),0);
 function renderPayList(mk){
   const wks=allWeeks().filter(w=>lbMonthKey(w)===mk);
   let html='',hasAny=false;
@@ -1812,13 +1771,13 @@ function renderPayList(mk){
     wks.forEach(mon=>{ amt+=endedAmt(pen(m.id,mon,wkDays(mon))); });
     if(amt===0) return;
     hasAny=true;
-    const c=col(i),paid=isPaid(m.id,mk);
+    const c=col(i),paid=isPaid(m.id,mk,amt),part=paid?0:paidAmt(m.id,mk);
     html+=`<div class="pay-row">
       <div style="display:flex;align-items:center;gap:9px">
         <div class="av" style="width:34px;height:34px;font-size:13px;background:${c.bg};color:${c.c}">${avTxt(m)}</div>
         <div>
           <div style="font-size:14px;font-weight:500">${esc(m.name)}</div>
-          <div style="font-size:12px;${paid?'color:var(--grn)':'color:var(--red);font-weight:600'}">${paid?'✓ 已繳清 NT$'+amt:'NT$'+amt+' 未繳'}</div>
+          <div style="font-size:12px;${paid?'color:var(--grn)':'color:var(--red);font-weight:600'}">${paid?'✓ 已繳清 NT$'+amt:part?`已繳 NT$${part}，還差 NT$${amt-part}`:'NT$'+amt+' 未繳'}</div>
         </div>
       </div>
       <button class="pay-chk${paid?' paid':''}" onclick="togglePayment('${m.id}','${mk}')">${paid?'✓':'○'}</button>
@@ -1828,10 +1787,11 @@ function renderPayList(mk){
   document.getElementById('pay-list').innerHTML=html;
 }
 function togglePayment(uid,mk){
-  const nowPaid=!isPaid(uid,mk);
+  const amt=monthFine(uid,mk);
+  const nowPaid=!isPaid(uid,mk,amt);   // 未繳或繳不足 → 記為繳清目前金額；已繳清 → 取消
   if(!D.payments[mk]) D.payments[mk]={};
-  if(nowPaid) D.payments[mk][uid]=true; else delete D.payments[mk][uid];
-  fset({['payments.'+mk+'.'+uid]: nowPaid?true:deleteField()}).catch(()=>{});
+  if(nowPaid) D.payments[mk][uid]=amt; else delete D.payments[mk][uid];
+  fset({['payments.'+mk+'.'+uid]: nowPaid?amt:deleteField()}).catch(()=>{});
   renderPayList(mk);
   renderLb(); renderVault();
 }
@@ -1956,7 +1916,7 @@ async function removePin(){
 function exitManageMode(){ loginManageMode=false; renderLogin(); }
 
 // expose for inline onclick
-Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,getLvType,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,dismissRemind,restoreFromBackup,downloadBackup});
+Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,dismissRemind,restoreFromBackup,downloadBackup});
 
 // PWA：沿用頁面上的 favicon，不再重複內嵌一份大圖
 function setupPWA(){
@@ -1969,6 +1929,15 @@ function setupPWA(){
 }
 setupPWA();
 initFB();
+// 手機放背景隔天再打開，或換分頁回來時：重新整理「今天」相關畫面
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible'||!firstLoadDone) return;
+  maybeDailyBackup();
+  if(!me){ renderLogin(); return; }
+  renderApp();
+  if(document.getElementById('tab-lb').classList.contains('on')) renderLb();
+  if(document.getElementById('tab-vault').classList.contains('on')) renderVault();
+});
 </script>
 </body>
 </html>
