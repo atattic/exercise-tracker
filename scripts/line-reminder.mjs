@@ -1,5 +1,7 @@
 // 未達標 LINE 提醒：讀取 Firestore 的打卡資料，把本週還沒達標的人發到 LINE 群組。
-// 由 GitHub Actions 每週日 12:00（台灣時間）執行，也可以在 Actions 頁面手動執行測試。
+// 由 GitHub Actions 每週六 18:00（台灣時間）發送，也可以在 Actions 頁面手動執行測試。
+// GitHub 的定時排程常會延遲，所以排程提早啟動，程式自己等到 18:00 才發；
+// 若延遲到下週一以後才執行，就不發送，避免算到新的一週。
 //
 // 需要的環境變數（放在 GitHub repo 的 Settings → Secrets and variables → Actions）：
 //   LINE_CHANNEL_ACCESS_TOKEN  LINE 官方帳號的 Channel access token（Secret）
@@ -11,6 +13,9 @@
 //   DRY_RUN=1                  只印出訊息，不發送到 LINE
 //   DATA_FILE=xxx.json         改讀本機的資料檔（下載備份的 JSON 格式），不連 Firestore
 //   TODAY=2026-12-06           指定「今天」的日期（台灣時間）
+// 排程用（由 workflow 設定）：
+//   SCHEDULED=1                代表是定時執行：只在週六、週日發送，並等到 SEND_AT 才發
+//   SEND_AT=18:00              發送時間（台灣時間）
 
 import { readFile } from 'node:fs/promises';
 
@@ -108,6 +113,24 @@ async function pushLine(text) {
     body: JSON.stringify({ to, messages: [{ type: 'text', text: text.slice(0, 5000) }] }),
   });
   if (!res.ok) throw new Error(`LINE 發送失敗：HTTP ${res.status} ${await res.text()}`);
+}
+
+// 定時執行：只在週六、週日發（延遲到下週就不發，避免算錯週）；太早啟動就等到 SEND_AT
+if (env.SCHEDULED === '1') {
+  const dow = taipeiToday().getUTCDay();
+  if (dow !== 6 && dow !== 0) {
+    console.log(`排程延遲到週${'日一二三四五六'[dow]}才執行，已超過本週提醒時間，這次不發送。`);
+    process.exit(0);
+  }
+  const [hh, mm] = (env.SEND_AT || '18:00').split(':').map(Number);
+  const nowTw = new Date(Date.now() + 8 * 3600 * 1000);
+  const target = Date.UTC(nowTw.getUTCFullYear(), nowTw.getUTCMonth(), nowTw.getUTCDate(), hh, mm);
+  const wait = target - nowTw.getTime();
+  if (dow === 6 && wait > 0) {
+    if (wait > 90 * 60 * 1000) { console.log('距離發送時間超過 90 分鐘，這次不發送（排程設定可能有誤）。'); process.exit(0); }
+    console.log(`等待 ${Math.ceil(wait / 60000)} 分鐘，到台灣時間 ${env.SEND_AT || '18:00'} 再發送…`);
+    await new Promise(r => setTimeout(r, wait));
+  }
 }
 
 const data = await loadData();
