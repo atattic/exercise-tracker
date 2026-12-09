@@ -2,8 +2,10 @@ name: 未達標 LINE 提醒
 
 on:
   schedule:
-    # 每週日 18:00 台灣時間 = 週日 10:00 UTC（GitHub 排程可能延遲 5～30 分鐘）
-    - cron: '0 10 * * 0'
+    # 每週六 18:00（台灣時間）發送。
+    # GitHub 排程常延遲，整點最塞，所以提早在週六 17:13（= 09:13 UTC）啟動，
+    # 程式會自己等到 18:00 才發；若延遲到下週一以後才跑，就不發送。
+    - cron: '13 9 * * 6'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -11,9 +13,15 @@ on:
         type: boolean
         default: true
 
+# 同一時間只跑一個，避免重複發送
+concurrency:
+  group: line-reminder
+  cancel-in-progress: false
+
 jobs:
   remind:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,3 +36,5 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
           SITE_URL: ${{ vars.SITE_URL }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+          SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
+          SEND_AT: '18:00'
