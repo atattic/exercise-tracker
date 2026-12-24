@@ -1,6 +1,7 @@
 // 未達標 LINE 提醒：讀取 Firestore 的打卡資料，把本週還沒達標的人發到 LINE 群組。
 // 由 GitHub Actions 每週六 18:00（台灣時間）發送，也可以在 Actions 頁面手動執行測試。
-// GitHub 的定時排程常會延遲，所以排程提早啟動，程式自己等到 18:00 才發；
+// GitHub 的定時排程常會延遲好幾個小時，所以週六排了很多次，太早啟動的會直接結束，
+// 接近 18:00 的那次會等到 18:00 再發；發過之後，同一週其他次就不再發（由 workflow 記錄）。
 // 若延遲到下週一以後才執行，就不發送，避免算到新的一週。
 //
 // 需要的環境變數（放在 GitHub repo 的 Settings → Secrets and variables → Actions）：
@@ -17,7 +18,7 @@
 //   SCHEDULED=1                代表是定時執行：只在週六、週日發送，並等到 SEND_AT 才發
 //   SEND_AT=18:00              發送時間（台灣時間）
 
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 
 // ── 規則（與 index.html 一致）──
 const NEED = 3;
@@ -127,13 +128,15 @@ if (env.SCHEDULED === '1') {
   const target = Date.UTC(nowTw.getUTCFullYear(), nowTw.getUTCMonth(), nowTw.getUTCDate(), hh, mm);
   const wait = target - nowTw.getTime();
   if (dow === 6 && wait > 0) {
-    if (wait > 90 * 60 * 1000) { console.log('距離發送時間超過 90 分鐘，這次不發送（排程設定可能有誤）。'); process.exit(0); }
+    if (wait > 90 * 60 * 1000) { console.log('距離發送時間超過 90 分鐘，由之後的排程發送。'); process.exit(0); }
     console.log(`等待 ${Math.ceil(wait / 60000)} 分鐘，到台灣時間 ${env.SEND_AT || '18:00'} 再發送…`);
     await new Promise(r => setTimeout(r, wait));
   }
 }
 
 const data = await loadData();
+// 資料看起來被清空時不要發，否則會通知全部的人都 0 次；讓這次執行失敗，GitHub 會寄信通知
+if (!Object.values(data.checkins || {}).some(c => Object.keys(c || {}).length)) throw new Error('雲端沒有任何打卡紀錄，資料可能被清空，這次不發送提醒。');
 const msg = buildMessage(data, taipeiToday());
 if (!msg) { console.log('本週全員達標，依設定不發送。'); process.exit(0); }
 console.log(msg);
@@ -144,3 +147,4 @@ if (env.DRY_RUN === '1') {
 }
 await pushLine(msg);
 console.log('\n已發送到 LINE 群組 ✓');
+if (env.SENT_FILE) await writeFile(env.SENT_FILE, fmt(taipeiToday())); // 告訴 workflow 這週已發送

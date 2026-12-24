@@ -650,7 +650,7 @@ html,body{overflow-x:hidden;max-width:100%}
         <button class="toolbtn grn" onclick="reqSysPwd('download')">⬇️ 下載所有打卡資料（JSON 備份）</button>
       </div>
       <div style="margin-bottom:4px">
-        <button class="toolbtn blu" onclick="reqSysPwd('restore')">🔄 從最近備份還原資料</button>
+        <button class="toolbtn blu" onclick="reqSysPwd('restore')">🔄 從備份還原資料</button>
       </div>
     </div>
     <div class="macts" style="margin-top:10px">
@@ -667,6 +667,17 @@ html,body{overflow-x:hidden;max-width:100%}
     <div id="pay-list" style="margin-bottom:8px"></div>
     <div class="macts">
       <button class="mcancel" onclick="closeAll()">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="ovl-restore">
+  <div class="modal">
+    <div class="mtitle">🔄 從備份還原</div>
+    <div class="msub" id="restore-sub"></div>
+    <div id="restore-list"></div>
+    <div class="macts">
+      <button class="mcancel" onclick="closeAll()">取消</button>
     </div>
   </div>
 </div>
@@ -742,6 +753,7 @@ let spBuf='',spAction=null,loginManageMode=false;
 let firstLoadDone=false; // 防止 onSnapshot 誤判空文件而覆寫真實資料
 let backupErr='';        // 每日備份失敗的原因（顯示在管理員的設定視窗）
 let dailyDoneFor=null;   // 記錄今天是否已做過每日備份
+let dailyBusy=false;     // 備份進行中，避免同一支手機重複觸發
 
 // ── HTML 跳脫（避免名字被塞入 HTML 程式碼）──
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -829,10 +841,11 @@ const dailyRef=date=>doc(fsdb,'exercise','daily_'+date);
 // 一天一份文件（exercise/daily_YYYY-MM-DD），不會撞到單一文件 1MB 上限；保留最近 BACKUP_KEEP 天
 async function maybeDailyBackup(){
   const today=fmt(new Date());
-  if(dailyDoneFor===today||!fsdb||!firstLoadDone) return;
+  if(dailyDoneFor===today||dailyBusy||!fsdb||!firstLoadDone) return;
   if(isEmptyData(D.checkins,D.leaves)) return; // 空資料不備份，避免覆蓋
+  dailyBusy=true;
+  const ref=dailyRef(today);
   try{
-    const ref=dailyRef(today);
     const snap=await getDoc(ref);
     if(!snap.exists()){
       await setDoc(ref,{members:D.members,checkins:D.checkins,leaves:D.leaves,payments:D.payments,date:today,ts:Date.now()});
@@ -845,11 +858,14 @@ async function maybeDailyBackup(){
     }
     dailyDoneFor=today; backupErr='';
   }catch(e){
+    // 備份只能新增不能修改：別支手機剛好先存好時，這裡會被規則擋下，但備份其實已完成
+    const other=await getDoc(ref).catch(()=>null);
+    if(other&&other.exists()){ dailyDoneFor=today; backupErr=''; return; }
     console.error('每日備份失敗',e);
     // 備份失敗要讓管理員知道，不能只寫在 console
     if(!backupErr&&isAdmin(getM(me))) toast('⚠️ 每日雲端備份失敗，請到 ⚙ 設定查看');
     backupErr=e.code==='permission-denied'?'Firestore 權限規則不允許寫入備份':(e.message||'未知錯誤');
-  }
+  }finally{ dailyBusy=false; }
 }
 
 // 全新架設時建立預設資料。交易一定要連上伺服器才會成功，且只在文件真的不存在時寫入
@@ -862,19 +878,17 @@ async function createIfMissing(){
   }catch(e){ console.error('建立初始資料失敗',e); }
 }
 
-// 整份寫入：會覆寫整份，僅用於從備份還原
-async function push(){
-  if(!fsdb) return;
-  await setDoc(sref(),{members:D.members,checkins:D.checkins,leaves:D.leaves,payments:D.payments,ts:Date.now()});
-}
-
 // 欄位級寫入：只更新指定欄位路徑，避免整份覆寫造成多人互相蓋掉。
 // 任何錯誤都只回報，不會改用整份寫入覆蓋雲端資料。
 async function fset(updates){
   if(!fsdb) return;
+  // 離線時寫入會一直等待、不會報錯；畫面雖然已打勾，但關掉網頁就會遺失，所以要提醒
+  const slow=setTimeout(()=>{ setSdot('err'); toast('網路不穩，還沒存到雲端，請先不要關閉網頁'); },6000);
   try{
     await updateDoc(sref(),{...updates,ts:Date.now()});
+    clearTimeout(slow); setSdot('live');
   }catch(e){
+    clearTimeout(slow);
     console.error('寫入失敗',e);
     setSdot('err');
     toast('儲存失敗，請重新整理後再試');
@@ -933,18 +947,25 @@ async function restoreFromBackup(){
     if(bk&&bk.exists()) add(bk.data(),bk.data().ts||0,'即時備份（舊格式）');
 
     if(!cands.length){ toast('找不到可用的備份'); return; }
-    cands.sort((a,b)=>b.ts-a.ts);
-    const best=cands[0];
-    if(!confirm(`確定要還原到「${best.label}」嗎？\n這會覆蓋目前所有打卡、請假與繳款紀錄。`)) return;
-    const d=best.d;
-    D.members  = (d.members&&d.members.length)?d.members.map(m=>({pin:'',...m})):D.members;
-    D.checkins = d.checkins || {};
-    D.leaves   = d.leaves   || {};
-    D.payments = d.payments || {};
-    await push();
+    // 最新的備份不一定是好的（可能在資料出問題之後才存），所以列出筆數讓管理員自己選
+    restoreCands=cands.sort((a,b)=>b.ts-a.ts);
+    document.getElementById('restore-sub').textContent=`目前雲端有 ${cntAll(D.checkins)} 筆打卡。請選擇要還原的備份：`;
+    document.getElementById('restore-list').innerHTML=restoreCands.map((c,i)=>`<button class="toolbtn blu" style="margin-bottom:8px;font-size:14px;line-height:1.6" onclick="doRestore(${i})">${esc(c.label)}<br><small>${cntAll(c.d.checkins)} 筆打卡・${cntAll(c.d.leaves)} 筆請假</small></button>`).join('');
+    document.getElementById('ovl-restore').classList.add('on');
+  }catch(e){ toast('讀取備份失敗：'+e.message); console.error(e); }
+}
+let restoreCands=[];
+const cntAll=o=>Object.values(o||{}).reduce((s,x)=>s+Object.keys(x||{}).length,0);
+// 整份覆寫雲端資料，只有這裡會用到；寫入成功後畫面由 onSnapshot 更新
+async function doRestore(i){
+  const c=restoreCands[i]; if(!c) return;
+  const now=cntAll(D.checkins),n=cntAll(c.d.checkins);
+  if(!confirm(`確定要還原到「${c.label}」嗎？\n打卡會從 ${now} 筆變成 ${n} 筆，並覆蓋目前所有請假與繳款紀錄。`)) return;
+  try{
+    await setDoc(sref(),{members:(c.d.members&&c.d.members.length)?c.d.members:D.members,checkins:c.d.checkins||{},leaves:c.d.leaves||{},payments:c.d.payments||{},ts:Date.now()});
     closeAll(); renderApp();
     toast('已從備份還原 ✓');
-  }catch(e){ toast('還原失敗：'+e.message); console.error(e); }
+  }catch(e){ toast(e.code==='permission-denied'?'還原被權限規則擋下（這份備份的資料比目前少）':'還原失敗：'+e.message); console.error(e); }
 }
 
 // ── HELPERS ─────────────────────────────
@@ -1046,7 +1067,7 @@ function pen(uid,mon,days){
   if(onLv) return {onLv,ck:cntCk(uid,days),miss:0,amt:0,ended};
   const ck=cntCk(uid,days);
   if(ended){ const ms=Math.max(0,NEED-ck); return {onLv,ck,miss:ms,amt:Math.min(ms*PAY,MAX_PAY),ended}; }
-  const rem=days.filter(d=>d>=t).length;
+  const rem=days.filter(d=>d>=t&&getSt(uid,fmt(d))!=='checked').length; // 今天已打卡就不再算剩餘機會
   const minM=Math.max(0,NEED-(ck+rem)),curM=Math.max(0,NEED-ck);
   return {onLv,ck,miss:curM,minMiss:minM,rem,amt:Math.min(curM*PAY,MAX_PAY),minAmt:Math.min(minM*PAY,MAX_PAY),ended:false};
 }
@@ -1194,12 +1215,12 @@ function renderRemind(p,isCur){
   const show=isCur&&!p.notJoined&&!p.onLv&&!p.ended&&p.ck<NEED&&(p.rem<=3||p.minMiss>0)&&!dismissed;
   if(!show){ el.hidden=true; el.innerHTML=''; return; }
   const need=NEED-p.ck;
-  const when=p.rem===1?'今天是本週最後一天':`本週只剩 ${p.rem} 天`;
+  const when=p.rem===0?'本週已經沒有剩下的天數':`本週只剩 ${p.rem} 天可以打卡`;
   let icon,main,sub,hard=false;
   if(p.minMiss>0){
     hard=true; icon='⚠️';
-    main=`${when}，最多只能補到 ${p.ck+p.rem} 次`;
-    sub=`已確定至少罰 NT$${p.minAmt}，能多補一次就少罰 NT$${PAY}`;
+    main=p.rem?`${when}，最多只能補到 ${p.ck+p.rem} 次`:`${when}，本週共 ${p.ck} 次`;
+    sub=p.rem?`已確定至少罰 NT$${p.minAmt}，能多補一次就少罰 NT$${PAY}`:`會罰 NT$${p.minAmt}；若有漏打的日子請記得補登`;
   }else{
     icon='⏰';
     main=`${when}，還差 ${need} 次達標！`;
@@ -1937,7 +1958,7 @@ async function removePin(){
 function exitManageMode(){ loginManageMode=false; renderLogin(); }
 
 // expose for inline onclick
-Object.assign(window,{exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,dismissRemind,restoreFromBackup,downloadBackup});
+Object.assign(window,{doRestore,exitManageMode,doLogin,doLogout,showTab,chWk,closeAll,openCk,togCk,confirmCk,doLeave,clearToday,openSet,setSave,tapDay,openPin,pinKey,openNewMember,confirmNewMember,removePin,reqSysPwd,spKey,confirmDeleteMember,togglePayment,reqPayment,reqFix,fixPick,fixDay,fixLeave,setLbMk,setLbMode,avPreview,dismissRemind,restoreFromBackup,downloadBackup});
 
 // PWA：沿用頁面上的 favicon，不再重複內嵌一份大圖
 function setupPWA(){
