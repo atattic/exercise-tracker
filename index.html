@@ -645,6 +645,7 @@ html,body{overflow-x:hidden;max-width:100%}
     </div>
     <div id="set-restore-wrap" style="display:none">
       <div style="font-size:11px;color:var(--t2);margin:10px 0 8px">⚙️ 管理工具（需系統密碼）</div>
+      <div id="set-backup-state" style="font-size:12px;margin-bottom:8px"></div>
       <div style="margin-bottom:6px">
         <button class="toolbtn grn" onclick="reqSysPwd('download')">⬇️ 下載所有打卡資料（JSON 備份）</button>
       </div>
@@ -739,6 +740,7 @@ let D={members:[],checkins:{},leaves:{},payments:{}};
 let pinBuf='',pinTarget=null;
 let spBuf='',spAction=null,loginManageMode=false;
 let firstLoadDone=false; // 防止 onSnapshot 誤判空文件而覆寫真實資料
+let backupErr='';        // 每日備份失敗的原因（顯示在管理員的設定視窗）
 let dailyDoneFor=null;   // 記錄今天是否已做過每日備份
 
 // ── HTML 跳脫（避免名字被塞入 HTML 程式碼）──
@@ -770,6 +772,9 @@ function initFB(){
     }
   },8000);
   onSnapshot(ref, snap=>{
+    // 網路慢或離線時，SDK 會先用「本機快取」回報文件不存在，這不代表雲端真的沒有資料。
+    // 還沒從伺服器讀到資料前一律不處理，繼續等連線；絕不能因此寫入預設資料（曾因此清空所有紀錄）。
+    if(!snap.exists()&&snap.metadata.fromCache) return;
     clearTimeout(watchdog);
     setSdot('live');
     if(snap.exists()){
@@ -781,10 +786,9 @@ function initFB(){
       D.payments = d.payments  || {};
       firstLoadDone = true;
     } else if(!firstLoadDone){
-      // 只有「真正第一次使用、從未寫入過」才初始化預設資料
-      D.members=defaultMembers(); D.checkins={}; D.leaves={}; D.payments={};
-      firstLoadDone = true;
-      push();
+      // 伺服器確認文件不存在（全新架設）：用交易建立，寫入當下若已有資料就不會動它
+      createIfMissing();
+      return;
     }
     hideLoad();
     if(!me){
@@ -839,24 +843,38 @@ async function maybeDailyBackup(){
       }
       console.log('每日備份完成',today);
     }
-    dailyDoneFor=today;
-  }catch(e){ console.error('每日備份失敗',e); }
+    dailyDoneFor=today; backupErr='';
+  }catch(e){
+    console.error('每日備份失敗',e);
+    // 備份失敗要讓管理員知道，不能只寫在 console
+    if(!backupErr&&isAdmin(getM(me))) toast('⚠️ 每日雲端備份失敗，請到 ⚙ 設定查看');
+    backupErr=e.code==='permission-denied'?'Firestore 權限規則不允許寫入備份':(e.message||'未知錯誤');
+  }
 }
 
-// 整份寫入：僅用於初次建立文件與從備份還原（會覆寫整份）
+// 全新架設時建立預設資料。交易一定要連上伺服器才會成功，且只在文件真的不存在時寫入
+async function createIfMissing(){
+  try{
+    await runTransaction(fsdb, async tx=>{
+      const s=await tx.get(sref());
+      if(!s.exists()) tx.set(sref(),{members:defaultMembers(),checkins:{},leaves:{},payments:{},ts:Date.now()});
+    });
+  }catch(e){ console.error('建立初始資料失敗',e); }
+}
+
+// 整份寫入：會覆寫整份，僅用於從備份還原
 async function push(){
   if(!fsdb) return;
   await setDoc(sref(),{members:D.members,checkins:D.checkins,leaves:D.leaves,payments:D.payments,ts:Date.now()});
 }
 
 // 欄位級寫入：只更新指定欄位路徑，避免整份覆寫造成多人互相蓋掉。
-// 只有「文件不存在」時才退回整份寫入；其他錯誤一律回報，不覆寫雲端資料。
+// 任何錯誤都只回報，不會改用整份寫入覆蓋雲端資料。
 async function fset(updates){
   if(!fsdb) return;
   try{
     await updateDoc(sref(),{...updates,ts:Date.now()});
   }catch(e){
-    if(e.code==='not-found'){ await push(); return; }
     console.error('寫入失敗',e);
     setSdot('err');
     toast('儲存失敗，請重新整理後再試');
@@ -1643,6 +1661,9 @@ function openSet(){
   document.getElementById('set-pin1').value='';
   document.getElementById('set-pin2').value='';
   document.getElementById('set-restore-wrap').style.display=isAdmin(m)?'block':'none';
+  const bs=document.getElementById('set-backup-state');
+  bs.textContent=backupErr?'⚠️ 每日雲端備份失敗：'+backupErr:dailyDoneFor?'✓ 今天的雲端備份已完成':'今天的雲端備份尚未執行';
+  bs.style.color=backupErr?'var(--red)':'var(--t2)';
   document.getElementById('ovlset').classList.add('on');
 }
 async function setSave(){
