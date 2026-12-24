@@ -3,9 +3,9 @@ name: 未達標 LINE 提醒
 on:
   schedule:
     # 每週六 18:00（台灣時間）發送。
-    # GitHub 排程常延遲，整點最塞，所以提早在週六 17:13（= 09:13 UTC）啟動，
-    # 程式會自己等到 18:00 才發；若延遲到下週一以後才跑，就不發送。
-    - cron: '13 9 * * 6'
+    # GitHub 排程常延遲數小時（曾晚 5～16 小時），所以週六 08:13～19:13 每小時排一次：
+    # 太早啟動的直接結束，接近 18:00 的等到 18:00 才發，同一週只會發一次。
+    - cron: '13 0-11 * * 6'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -15,7 +15,7 @@ on:
 
 # 同一時間只跑一個，避免重複發送
 concurrency:
-  group: line-reminder
+  group: line-reminder-${{ github.event_name }}
   cancel-in-progress: false
 
 jobs:
@@ -27,7 +27,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: 計算本週（台灣時間的週一）
+        id: week
+        run: echo "mon=$(TZ=Asia/Taipei date -d "$(( $(TZ=Asia/Taipei date +%u) - 1 )) days ago" +%F)" >> "$GITHUB_OUTPUT"
+      - name: 檢查本週是否已發送
+        id: sent
+        if: github.event_name == 'schedule'
+        uses: actions/cache/restore@v4
+        with:
+          path: line-sent.txt
+          key: line-sent-${{ steps.week.outputs.mon }}
       - name: 發送提醒
+        if: steps.sent.outputs.cache-hit != 'true'
         run: node scripts/line-reminder.mjs
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
@@ -38,3 +49,10 @@ jobs:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
           SCHEDULED: ${{ github.event_name == 'schedule' && '1' || '0' }}
           SEND_AT: '18:00'
+          SENT_FILE: ${{ github.event_name == 'schedule' && 'line-sent.txt' || '' }}
+      - name: 記錄本週已發送
+        if: github.event_name == 'schedule' && steps.sent.outputs.cache-hit != 'true' && hashFiles('line-sent.txt') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: line-sent.txt
+          key: line-sent-${{ steps.week.outputs.mon }}
